@@ -61,10 +61,18 @@ Be sure to run tests before submitting your contribution.
 
 - **Diego Cisneros Morales** - Lead Developer.
 - **Víctor Paniagua Castro** - Project Mentor.
+- **Álvaro Celada Celada** - Project Mentor.
 
 ## License
 
 This project is licensed under the MIT License. See the `LICENSE.md` file for more details.
+
+## Decision and Development Reports
+
+- [1.DataSourceAnalysis.pdf](/uploads/0aca3b215f92572b90c92c90f7ee0a21/1._Data_Source_Analysis.pdf)
+- [2.Pipeline Analysis.pdf](/uploads/6d9f267935ab3617b3b5fef5086f125e/2._Pipeline_Analysis.pdf)
+- [3.Backlog.pdf](/uploads/1e5d2ef7097b3a393e175d32925f5105/3._Backlog.pdf)
+- [4.Data Storage Strategy.pdf](/uploads/e6fade50b66188b4a4a556e8c4723d10/4._Data_storage_strategy.pdf)
 
 ## Project Status
 
