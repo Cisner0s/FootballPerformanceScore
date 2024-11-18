@@ -73,6 +73,7 @@ This project is licensed under the MIT License. See the `LICENSE.md` file for mo
 - [2.Pipeline Analysis.pdf](/uploads/6d9f267935ab3617b3b5fef5086f125e/2._Pipeline_Analysis.pdf)
 - [3.Backlog.pdf](/uploads/1e5d2ef7097b3a393e175d32925f5105/3._Backlog.pdf)
 - [4.Data Storage Strategy.pdf](/uploads/e6fade50b66188b4a4a556e8c4723d10/4._Data_storage_strategy.pdf)
+- [5.Database Design.pdf](/uploads/31e081f0b3756c37d40aceff47bdd4f0/5._Database_design..pdf)
 
 ## Project Status
 
