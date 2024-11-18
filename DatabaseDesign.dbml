@@ -1,0 +1,349 @@
+
+Table leagues {
+  league_id int [pk, increment]         // Primary key, auto-increment
+  name varchar(100) [not null, unique]  // Name of the league, cant be null and is unique
+  country varchar(100)                  // Country of the league
+  image_path VARCHAR(500)               // Image path of the league logo
+}
+
+Table teams {
+  team_id int [pk, increment]               // Primary key, auto-increment
+  name varchar(100) [not null, unique]      // Team name, unique
+  league_id int [ref: > leagues.league_id]  // Updated to use league_id as a foreign key
+  stadium varchar(100)                      // Stadium where the teams plays
+  coach varchar(100)                        // First coach of the team
+  foundation_year year                         // Year of foundation
+  image_path VARCHAR(500)                   // Image path of the team logo
+  created_at datetime [default: `CURRENT_TIMESTAMP`] // Creation timestamp
+}
+
+Table players {
+  player_id int [pk, increment]           // Primary key, auto-increment
+  team_id int [ref: > teams.team_id]      // Foreign key, references teams table
+  first_name varchar(50) [not null]       // First name of the player
+  last_name varchar(50) [not null]        // Last name of the player
+  nationality varchar(100)                // Player nationality
+  age int                                 // Player age
+  image_path VARCHAR(500)                 // Image path of the player face
+  created_at datetime [default: `CURRENT_TIMESTAMP`] // Creation timestamp
+}
+
+Table positions {
+  position_id int [pk, increment]               // Primary key for positions
+  name varchar(50) [not null, unique]           // Position name (e.g., "Forward", "Defender")
+  abbreviation varchar(5) [not null, unique]    // Abbreviation for the position (e.g., "FW", "DF")
+}
+
+Table player_positions {
+  player_id int [ref: > players.player_id]            // Foreign key, references players table
+  position_id int [ref: > positions.position_id]      // Foreign key, references positions table
+  created_at datetime [default: `CURRENT_TIMESTAMP`]  // Timestamp for when the position was added
+}
+
+Table roles {
+  role_id int [pk, increment]                   // Primary key for roles
+  name varchar(100) [not null, unique]          // Role name (e.g., "Central Defender", "Wingback")
+}
+
+Table position_roles {
+  position_id int [ref: > positions.position_id]       // Foreign key, references positions
+  role_id int [ref: > roles.role_id]                   // Foreign key, references roles
+  primary key (position_id, role_id)                   // Composite key to ensure unique combinations
+}
+
+Table ratings {
+  rating_id int [pk, increment]                        // Primary key, auto-increment (Unique ID for each rating entry)
+  player_id int [ref: > players.player_id]             // Foreign key, references the players table (Relates rating to a specific player)
+  position_id int [ref: > positions.position_id]       // Foreign key, references the positions table (Relates rating to a specific position)
+  role_id int [ref: > roles.role_id]                   // Foreign key, references the roles table (Relates rating to a specific role within a position)
+  match_id int [ref: > matches.match_id]               // Foreign key, references the matches table (Relates rating to a specific match)
+  rating float [not null]                              // Rating for this player-role-position combination in that match (Player's performance rating)
+  created_at datetime [default: `CURRENT_TIMESTAMP`]   // Creation timestamp (Automatically generated when the rating is created)
+  //Note: "The 'rating' field must have a value between 0 and 10 (inclusive). Enforce this in the database with a CHECK constraint if supported."
+
+}
+
+Table matches {
+  match_id int [pk, increment]                      // Primary key, auto-increment
+  home_team_id int [ref: > teams.team_id]           // Home team, foreign key references teams
+  away_team_id int [ref: > teams.team_id]           // Away team, foreign key references teams
+  match_date datetime [not null]                    // Date and time of the match
+  home_score int                                    // Home team score
+  away_score int                                    // Away team score
+  stadium varchar(100)                              // Stadium where the match has taken place
+  created_at datetime [default: `CURRENT_TIMESTAMP`] // Creation timestamp
+}
+
+Table stats {
+  stats_id int [pk, increment]                      // Primary key, auto-increment
+  player_id int [ref: > players.player_id]          // Foreign key, references players table
+  match_id int [ref: > matches.match_id]            // Foreign key, references matches table
+  minutes_played int [not null]                     // Minutes played by the player
+  goals int                                         // Goals scored
+  assists int                                       // Assists made
+  yellow_cards int                                  // Yellow cards received
+  red_cards int                                     // Red cards received
+  created_at datetime [default: `CURRENT_TIMESTAMP`] // Creation timestamp
+}
+
+Table stats_summary {
+  stats_summary_id int [pk, increment]              // Primary key, auto-increment
+  stats_id int [ref: - stats.stats_id]              // Foreign key, references stats table
+
+  //PERFORMANCE
+  goals int                                         // Goals scored
+  assists int                                       // Assists made
+  yellow_cards int                                  // Yellow cards received
+  red_cards int                                     // Red cards received
+  penalties_scored int                              // Penalty kicks made
+  penalties_attempted int                           // Penalty kicks attempted
+  shots int                                         // Total shots taken
+  shots_on_target int                               // Shots on target
+  touches int                                       // Total touches
+  tackles int                                       // Tackles made
+  interceptions int                                 // Interceptions
+  blocks int                                        // Blocks made
+
+  //EXPECTED
+  xG float                                          // Expected Goals (xG)
+  npxG float                                        // Non-Penalty Expected Goals (npxG)
+  xAG float                                         // Expected Assisted Goals (xAG)
+  
+  //SHOT CREATING ACTIONS (SCA)
+  shot_creating_actions int                         // Shot-Creating Actions
+  goal_creating_actions int                         // Goal-Creating Actions
+  
+  //PASSES
+  passes_completed int                              // Passes completed
+  passes_attempted int                              // Passes attempted
+  pass_completion_rate float                        // Pass completion percentage
+  progressive_passes int                            // Progressive passes
+  
+  //CARRIES
+  carries int                                       // Total carries
+  progressive_carries int                           // Progressive carries towards goal
+  
+  //TAKE-ONS
+  take_ons_attempted int                            // Take-ons attempted
+  take_ons_successful int                           // Successful take-ons
+}
+
+Table stats_passing {
+  stats_passing_id int [pk, increment]          // Primary key, auto-increment
+  stats_id int [ref: - stats.stats_id]          // Foreign key, references stats table
+  
+  //TOTAL
+  passes_completed int                          // Passes Completed
+  passes_attempted int                          // Passes Attempted
+  pass_completion_pct float                     // Pass Completion %
+  passes_total_distance int                     // Total Passing Distance (yards)
+  passes_progressive_distance int               // Progressive Passing Distance (yards)
+  
+  //SHORT
+  passes_completed_short int                    // Passes Completed (Short, 5-15 yards)
+  passes_attempted_short int                    // Passes Attempted (Short, 5-15 yards)
+  pass_completion_pct_short float               // Pass Completion % (Short)
+  
+  //MEDIUM
+  passes_completed_medium int                   // Passes Completed (Medium, 15-30 yards)
+  passes_attempted_medium int                   // Passes Attempted (Medium, 15-30 yards)
+  pass_completion_pct_medium float              // Pass Completion % (Medium)
+  
+  //LONG
+  passes_completed_long int                     // Passes Completed (Long, >30 yards)
+  passes_attempted_long int                     // Passes Attempted (Long, >30 yards)
+  pass_completion_pct_long float                // Pass Completion % (Long)
+  
+  //ADVANCED STATS
+  assists int                                   // Assists
+  expected_assisted_goals float                 // Expected Assisted Goals (xAG)
+  expected_assists float                        // Expected Assists (xA). The likelihood each completed pass becomes a goal assists.
+  key_passes int                                // Key Passes
+  passes_into_final_third int                   // Passes into Final Third
+  passes_into_penalty_area int                  // Passes into Penalty Area
+  crosses_into_penalty_area int                 // Crosses into Penalty Area
+  progressive_passes int                        // Progressive Passes
+}
+
+Table stats_pass_types {
+  stats_pass_types_id int [pk, increment]        // Primary key, auto-increment
+  stats_id int [ref: - stats.stats_id]           // Foreign key, references stats table
+
+  //PASS TYPES
+  passes_live int                                // Live-ball Passes
+  passes_dead int                                // Dead-ball Passes. Free kick, corner kicks, etc
+  passes_free_kicks int                          // Passes from Free Kicks
+  through_balls int                              // Through Balls. Completed pass sent between back defenders into open space.
+  passes_switches int                            // Switches. Passes that travel more than 40 yards of the width of the pitch.
+  crosses int                                    // Crosses
+  throw_ins int                                  // Throw-ins Taken. "Saques de banda"
+  
+  //CORNER KICKS
+  corner_kicks int                               // Corner Kicks
+  corner_kicks_in int                            // Inswinging Corner Kicks
+  corner_kicks_out int                           // Outswinging Corner Kicks
+  corner_kicks_straight int                      // Straight Corner Kicks
+  
+  //OUTCOMES
+  passes_completed int                           // Passes Completed (Outcome)
+  passes_offside int                             // Passes Offside (Outcome)
+  passes_blocked int                             // Passes Blocked (Outcome)
+
+}
+
+Table stats_defensive_actions {
+  stats_defensive_actions_id int [pk, increment] // Primary key, auto-increment
+  stats_id int [ref: - stats.stats_id]           // Foreign key, references stats table
+  
+  // Tackles
+  tackles int                                    // Total tackles
+  tackles_won int                                // Tackles won (team gained possession)
+  tackles_def_3rd int                            // Tackles in defensive third
+  tackles_mid_3rd int                            // Tackles in middle third
+  tackles_att_3rd int                            // Tackles in attacking third
+
+  // Challenges
+  challenge_won int                              // Dribblers tackled
+  challenges int                                 // Dribbles challenged (tackles + unsuccessful attempts)
+  challenge_tackles_pct float                    // Percentage of dribblers tackled
+  challenges_lost int                            // Challenges lost
+
+  // Blocks
+  blocks int                                     // Total blocks
+  blocked_shots int                              // Shots blocked
+  blocked_passes int                             // Passes blocked
+
+  // Interceptions
+  interceptions int                              // Total interceptions
+  tackles_interceptions int                      // Tackles + interceptions combined
+
+  // Clearances and Errors
+  clearances int                                 // Clearances. "Despejes"
+  errors int                                     // Errors leading to opponent's shots
+}
+
+Table stats_possession {
+  stats_possession_id int [pk, increment]        // Primary key, auto-increment
+  stats_id int [ref: - stats.stats_id]           // Foreign key, references stats table
+
+  // Touches
+  touches int                                    // Total number of times a player touched the ball.
+  touches_def_pen_area int                       // Touches in the defensive penalty area.
+  touches_def_3rd int                            // Touches in the defensive third of the pitch.
+  touches_mid_3rd int                            // Touches in the middle third of the pitch.
+  touches_att_3rd int                            // Touches in the attacking third of the pitch.
+  touches_att_pen_area int                       // Touches in the attacking penalty area.
+  touches_live_ball int                          // Touches during live plays (excluding free kicks, throw-ins, etc.).
+
+  // Take-Ons (Dribles)
+  take_ons_attempted int                          // Attempts to beat a defender while dribbling.
+  take_ons_successful int                         // Successful take-ons (beating the defender).
+  take_ons_successful_pct float                   // Success rate in take-on attempts.
+  take_ons_tackled int                            // Times dispossessed during take-on attempts.
+  take_ons_tackled_pct float                      // Percentage of times dispossessed during take-on attempts.
+
+  // Carries
+  carries int                                     // Times the player controlled the ball with their feet.
+  carries_distance int                            // Total distance the ball was carried while controlled (in yards).
+  carries_progressive_distance int                // Progressive distance carried towards the opponent's goal (in yards).
+  progressive_carries int                         // Carries advancing the ball towards the opponent’s goal or penalty area.
+  carries_into_final_third int                    // Carries entering the final third of the pitch.
+  carries_into_penalty_area int                   // Carries entering the penalty area.
+  miscontrols int                                 // Times the player failed when attempting to control the ball.
+  dispossessed int                                // Times the player lost the ball after being tackled by an opponent.
+
+  // Receiving
+  passes_received int                             // Times the player successfully received a pass.
+  progressive_passes_received int                 // Passes received that moved the ball closer to the opponent's goal or penalty area.
+}
+
+
+Table stats_miscellaneous {
+  stats_miscellaneous_id int [pk, increment]      // Primary key, auto-increment
+  stats_id int [ref: - stats.stats_id]            // Foreign key, references stats table
+
+  // Performance
+  cards_yellow int                                // Yellow Cards
+  cards_red int                                   // Red Cards
+  cards_yellow_red int                            // Second Yellow Cards
+  fouls_committed int                             // Fouls Committed
+  fouls_drawn int                                 // Fouls Drawn
+  offsides int                                    // Offsides
+  crosses int                                     // Crosses
+  interceptions int                               // Interceptions
+  tackles_won int                                 // Tackles Won (team gained possession)
+
+  // Penalty Kicks
+  penalty_kicks_won int                           // Penalty Kicks Won
+  penalty_kicks_conceded int                      // Penalty Kicks Conceded
+
+  // Miscellaneous
+  own_goals int                                   // Own Goals
+  ball_recoveries int                             // Loose Ball Recoveries
+
+  // Aerial Duels
+  aerials_won int                                 // Aerials Won
+  aerials_lost int                                // Aerials Lost
+  aerials_won_pct float                           // Percentage of Aerials Won
+
+}
+
+Table goalkeeper_stats {
+  goalkeeper_stats_id int [pk, increment]          // Primary key, auto-increment
+  player_id int [ref: > players.player_id]         // Foreign key, references players table
+  match_id int [ref: > matches.match_id]           // Foreign key, references matches table
+  minutes_played int [not null]                    // Minutes played by the player
+
+  // Shot Stopping
+  gk_shots_on_target_against int                   // Shots on Target Against (SoTA)
+  gk_goals_against int                             // Goals Against (GA)
+  gk_saves int                                     // Saves
+  gk_save_pct float                                // Save Percentage (Save%)
+  gk_psxg float                                    // Post-Shot Expected Goals (PSxG)
+
+  // Launched: Refers to passes thrown at long distances (36,576m).
+  gk_passes_completed_launched int                  // Passes Completed (Launched) (Cmp)
+  gk_passes_launched int                            // Passes Attempted (Launched) (Att)
+  gk_passes_pct_launched float                      // Pass Completion Percentage (Launched) (Cmp%)
+
+  // Passes: Includes attempted passes and shots without including goal kicks.
+  gk_passes int                                     // Passes Attempted (GK) (Att (GK))
+  gk_passes_throws int                              // Throws Attempted (Thr)
+  gk_pct_passes_launched float                      // Launch Percentage (Launch%)
+  gk_passes_length_avg float                        // Average Pass Length (AvgLen)
+
+  // Goal Kicks
+  gk_goal_kicks int                                 // Goal Kicks Attempted (Att)
+  gk_pct_goal_kicks_launched float                  // Launch% (Goal Kicks)
+  gk_goal_kick_length_avg float                     // Avg. Length of Goal Kicks (AvgLen)
+
+  // Crosses: Statistics on the centers confronted and detained.
+  gk_crosses int                                    // Crosses Faced (Opp)
+  gk_crosses_stopped int                            // Crosses Stopped (Stp)
+  gk_crosses_stopped_pct float                      // Crosses Stopped Percentage (Stp%)
+
+  // Sweeper: Defensive actions outside the penalty area.
+  gk_def_actions_outside_pen_area int               // Defensive Actions Outside Penalty Area (#OPA)
+  gk_avg_distance_def_actions float                 // Average Distance of Defensive Actions (AvgDist)
+
+  created_at datetime [default: `CURRENT_TIMESTAMP`]     // Creation timestamp
+}
+
+
+// Relationships summary:
+// - leagues and teams: One-to-Many
+// - teams and players: One-to-Many
+// - players and positions: Many-to-Many (through player_positions)
+// - positions and roles: Many-to-Many
+// - players and ratings: One-to-Many
+// - matches and teams: One home and one away team per match
+// - goalkeeper stats and matches: One-to-One
+// - goalkeeper stats and players: One-to-Many
+// - stats and players: One-to-Many 
+// - stats and matches: One-to-One
+// - stats and stats summary: One-to-One
+// - stats and stats passing: One-to-One
+// - stats and stats pass types: One-to-One
+// - stats and stats defensive actions: One-to-One
+// - stats and stats possesion: One-to-One
+// - stats and stats miscellaneous: One-to-One
