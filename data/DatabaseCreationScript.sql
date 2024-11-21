@@ -1,6 +1,12 @@
+-- Create database. If it already exist it will be eliminated.
+DROP DATABASE IF EXISTS football_score_performance_database;
+CREATE DATABASE football_score_performance_database CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE football_score_performance_database;
+
 CREATE TABLE `leagues` (
   `league_id` int PRIMARY KEY AUTO_INCREMENT,
   `name` varchar(100) UNIQUE NOT NULL,
+  `league_code` varchar(25),
   `country` varchar(100),
   `image_path` VARCHAR(500)
 );
@@ -9,6 +15,7 @@ CREATE TABLE `teams` (
   `team_id` int PRIMARY KEY AUTO_INCREMENT,
   `name` varchar(100) UNIQUE NOT NULL,
   `league_id` int,
+  `team_code` varchar(25),
   `stadium` varchar(100),
   `coach` varchar(100),
   `foundation_year` year,
@@ -468,3 +475,11 @@ INSERT INTO `position_roles` (`position_id`, `role_id`) VALUES
 (16, 39), -- Poacher
 (16, 40), -- Pressing Forward
 (16, 41); -- False Nine
+
+
+INSERT INTO `leagues` (`name`, `country`, `league_code`, `image_path`) VALUES
+('Premier League', 'England','9', 'https://cdn.ssref.net/req/202411081/tlogo/fb/9.png'),
+('La Liga', 'Spain','12', 'https://cdn.ssref.net/req/202411081/tlogo/fb/12.png'),
+('Serie A', 'Italy','11', 'https://cdn.ssref.net/req/202411081/tlogo/fb/11.png'),
+('Bundesliga', 'Germany','20', 'https://cdn.ssref.net/req/202411081/tlogo/fb/20.png'),
+('Ligue 1', 'France','13', 'https://cdn.ssref.net/req/202411081/tlogo/fb/13.png');
