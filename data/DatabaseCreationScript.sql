@@ -5,8 +5,8 @@ USE football_score_performance_database;
 
 CREATE TABLE `leagues` (
   `league_id` int PRIMARY KEY AUTO_INCREMENT,
-  `name` varchar(100) UNIQUE NOT NULL,
-  `league_code` varchar(25),
+  `name` varchar(100) NOT NULL,
+  `league_code` varchar(25) UNIQUE NOT NULL,
   `country` varchar(100),
   `image_path` VARCHAR(500)
 );
@@ -14,11 +14,9 @@ CREATE TABLE `leagues` (
 CREATE TABLE `teams` (
   `team_id` int PRIMARY KEY AUTO_INCREMENT,
   `name` varchar(100) UNIQUE NOT NULL,
-  `league_id` int,
-  `team_code` varchar(25),
-  `stadium` varchar(100),
-  `coach` varchar(100),
-  `foundation_year` year,
+  `league_id` int ,
+  `team_code` varchar(25) UNIQUE NOT NULL,
+  `manager` varchar(100),
   `image_path` VARCHAR(500),
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP
 );
@@ -26,10 +24,11 @@ CREATE TABLE `teams` (
 CREATE TABLE `players` (
   `player_id` int PRIMARY KEY AUTO_INCREMENT,
   `team_id` int,
+  `player_code` varchar(100) NOT NULL,
   `first_name` varchar(50) NOT NULL,
   `last_name` varchar(50) NOT NULL,
   `nationality` varchar(100),
-  `age` int,
+  `birth_date` DATE,
   `image_path` VARCHAR(500),
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP
 );
