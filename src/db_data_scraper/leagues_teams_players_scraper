@@ -251,6 +251,23 @@ def scrape_player(cursor, player_url, team_id, player_position):
     except Exception as e:
         print(f"Error al procesar jugador en {player_url}: {e}")
 
+def validate_url(url):
+    pattern = r"(https://fbref\.com/(es|en)/comps/\d+)"
+    match = re.match(pattern, url)
+    if match:
+        return match.group(0)
+
+    print("Trimming if there are extra subdirectories")
+    truncated_url_match = re.search(pattern, url)
+    if truncated_url_match:
+        return truncated_url_match.group(0)
+
+    raise ValueError(
+        "The URL does not have the expected base format: https://fbref.com/es/comps/[league_code] or https://fbref.com/en/comps/[league_code]"
+    )
+
+def extract_league_code(url):
+    return url.split("/")[-1]
 
 def main():
     urls_list = [
@@ -290,23 +307,6 @@ def main():
                 print(f"Error inesperado: {e}")
 
 
-def validate_url(url):
-    pattern = r"(https://fbref\.com/(es|en)/comps/\d+)"
-    match = re.match(pattern, url)
-    if match:
-        return match.group(0)
-
-    print("Trimming if there are extra subdirectories")
-    truncated_url_match = re.search(pattern, url)
-    if truncated_url_match:
-        return truncated_url_match.group(0)
-
-    raise ValueError(
-        "The URL does not have the expected base format: https://fbref.com/es/comps/[league_code] or https://fbref.com/en/comps/[league_code]"
-    )
-
-def extract_league_code(url):
-    return url.split("/")[-1]
 
 if __name__ == "__main__":
     main()
