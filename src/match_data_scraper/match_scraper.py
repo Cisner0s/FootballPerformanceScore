@@ -1,4 +1,5 @@
 import re
+import time
 import requests
 from bs4 import BeautifulSoup
 import pandas as pd
@@ -9,84 +10,6 @@ pd.set_option('display.max_rows', None)
 pd.set_option('display.max_columns', None)
 pd.set_option('display.width', None)
 pd.set_option('display.max_colwidth', None)
-
-
-def main():
-    # Request the URL from the user
-    url = input('Enter the URL of the match you want to consult (must be the Spanish version!):')
-    print(extract_match_code(url))
-
-    try:
-        soup = parse_html(url)
-    except requests.exceptions.RequestException as e:
-        print(f"Error fetching the URL: {e}")
-        return
-
-    # Extract match data
-    match_data = extract_match_data(soup)
-    print(f"Match Data: {match_data}")
-
-    # Extract team codes
-    codes = extract_teams_codes(soup)
-    if len(codes) < 2:
-        print("Error: Could not extract both team codes from the page.")
-        return
-
-    # Get team IDs
-    home_team_id = database_connections.get_team_id_by_code(codes[0])
-    away_team_id = database_connections.get_team_id_by_code(codes[1])
-    if home_team_id is None or away_team_id is None:
-        print("Error: Could not retrieve team IDs for the given codes.")
-        return
-
-    # Generate a unique match ID (e.g., using the match code)
-    match_code = extract_match_code(url)
-
-    # Insert match into the database
-    match_id = database_connections.insert_match(
-        match_code,
-        home_team_id,
-        away_team_id,
-        match_data["match_date"],
-        match_data["home_score"],
-        match_data["away_score"],
-        match_data["stadium"]
-    )
-
-    if match_id:
-        print(f"Match inserted with ID: {match_id}")
-    else:
-        print("Failed to insert match.")
-
-    table_ids = [
-        'stats_' + codes[0] + '_summary',
-        'stats_' + codes[0] + '_passing',
-        'stats_' + codes[0] + '_passing_types',
-        'stats_' + codes[0] + '_defense',
-        'stats_' + codes[0] + '_possession',
-        'stats_' + codes[0] + '_misc',
-        'keeper_stats_' + codes[0],
-        'stats_' + codes[1] + '_summary',
-        'stats_' + codes[1] + '_passing',
-        'stats_' + codes[1] + '_passing_types',
-        'stats_' + codes[1] + '_defense',
-        'stats_' + codes[1] + '_possession',
-        'stats_' + codes[1] + '_misc',
-        'keeper_stats_' + codes[1]
-    ]
-
-    stats = extract_statistics(soup, table_ids)
-
-    # Print all stats DataFrames
-    for table_id, df in stats.items():
-        print(f"\nTable ID: {table_id}")
-        if not df.empty:
-            print(df)
-        else:
-            print("No data available for this table.")
-
-    process_dataframe(stats, match_id)
-
 
 def parse_html(url):
     response = requests.get(url)
@@ -1086,6 +1009,92 @@ def process_goalkeeper_stats(stats, player_name, match_id, player_id):
                 print(f"Error processing goalkeeper stats for player {player_name}: {e}")
 
     return None
+
+def main():
+    file_name = 'match_links.txt'
+
+    # Leer enlaces desde el archivo
+    try:
+        with open(file_name, 'r') as file:
+            links = file.read().splitlines()
+    except FileNotFoundError:
+        print(f"No se encontró el archivo {file_name}. Asegúrate de ejecutarlo primero para generar los enlaces.")
+        return
+
+    for index, url in enumerate(links):
+        print("\n/////////////////////////////////////////////")
+        print(f"Processing match URL: {url}")
+
+        try:
+            soup = parse_html(url)
+        except requests.exceptions.RequestException as e:
+            print(f"Error fetching the URL: {e}")
+            continue
+
+        # Aquí se usarían las funciones de extracción y procesamiento del scraper
+        match_data = extract_match_data(soup)
+        print(f"Match Data: {match_data}")
+
+        codes = extract_teams_codes(soup)
+        if len(codes) < 2:
+            print("Error: Could not extract both team codes from the page.")
+            continue
+
+        home_team_id = database_connections.get_team_id_by_code(codes[0])
+        away_team_id = database_connections.get_team_id_by_code(codes[1])
+        if home_team_id is None or away_team_id is None:
+            print("Error: Could not retrieve team IDs for the given codes.")
+            continue
+
+        match_code = extract_match_code(url)
+
+        match_id = database_connections.insert_match(
+            match_code,
+            home_team_id,
+            away_team_id,
+            match_data["match_date"],
+            match_data["home_score"],
+            match_data["away_score"],
+            match_data["stadium"]
+        )
+
+        if match_id:
+            print(f"Match inserted with ID: {match_id}")
+        else:
+            print("Failed to insert match.")
+
+        table_ids = [
+            'stats_' + codes[0] + '_summary',
+            'stats_' + codes[0] + '_passing',
+            'stats_' + codes[0] + '_passing_types',
+            'stats_' + codes[0] + '_defense',
+            'stats_' + codes[0] + '_possession',
+            'stats_' + codes[0] + '_misc',
+            'keeper_stats_' + codes[0],
+            'stats_' + codes[1] + '_summary',
+            'stats_' + codes[1] + '_passing',
+            'stats_' + codes[1] + '_passing_types',
+            'stats_' + codes[1] + '_defense',
+            'stats_' + codes[1] + '_possession',
+            'stats_' + codes[1] + '_misc',
+            'keeper_stats_' + codes[1]
+        ]
+
+        stats = extract_statistics(soup, table_ids)
+
+        for table_id, df in stats.items():
+            print(f"\nTable ID: {table_id}")
+            if not df.empty:
+                print(df)
+            else:
+                print("No data available for this table.")
+
+        process_dataframe(stats, match_id)
+
+        # Asegurar máximo 10 peticiones por minuto
+        if (index + 1) % 10 == 0:
+            print("Rate limit reached, waiting for 60 seconds...")
+            time.sleep(60)
 
 if __name__ == "__main__":
     main()
