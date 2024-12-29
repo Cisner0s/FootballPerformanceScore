@@ -1,6 +1,6 @@
 -- Create database. If it already exist it will be eliminated.
 DROP DATABASE IF EXISTS football_score_performance_database;
-CREATE DATABASE football_score_performance_database CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE football_performance_score_database CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE football_score_performance_database;
 
 CREATE TABLE `leagues` (
@@ -70,11 +70,11 @@ CREATE TABLE `ratings` (
 
 CREATE TABLE `matches` (
   `match_id` int PRIMARY KEY AUTO_INCREMENT,
-  `home_team_id` int,
-  `away_team_id` int,
+  `home_team_id` int NOT NULL,
+  `away_team_id` int NOT NULL,
   `match_date` datetime NOT NULL,
-  `home_score` int,
-  `away_score` int,
+  `home_score` int NOT NULL,
+  `away_score` int NOT NULL,
   `stadium` varchar(100),
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP
 );
