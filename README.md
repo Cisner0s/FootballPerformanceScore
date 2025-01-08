@@ -17,27 +17,86 @@ The Football Performance Score project gathers performance data from football pl
 
 ## Project Structure
 
-- **data_extraction/**: Scraping scripts to gather data.
-- **data/**: Storage of collected data related.
-- **processing/**: Code for processing and cleaning the collected data.
-- **dashboards/**: Code to update visual dashboards showing player performance data.
+- **data/**: Contains database backups and scripts for creating and managing the database.
+  - `08-01_Backup_DB`: Backup of the latest database state.
+  - `create_DB`: Script for initializing the database.
+  - `DatabaseCreationScript`: SQL script for generating the database schema.
 
-## Installation
+- **docs/**: Documentation files related to database setup, design, and positional roles.
+  - `Database Setup`: Step-by-step guide for setting up the database.
+  - `DatabaseDesign.dbml`: Database schema design.
+  - `Positions and roles`: Details of player positions and their assigned roles.
+
+- **src/**: Source code directory, organized as follows:
+  - **data_extraction/**: Contains modules for scraping, processing, and storing data.
+    - `main_pipeline.py`: Main script for orchestrating the scraping process.
+    - Subfolders for:
+      - **scrapers/**: Modules to scrape match, team, and player data.
+      - **processors/**: Code for cleaning and processing the scraped data.
+      - **utils/**: Utility functions for logging and error handling.
+  - **leagues_teams_players_scraper/**: Specific scrapers for leagues, teams, and players.
+  - **match_data_scraper/**: Modules focused on extracting match-specific data.
+
+- **logs/**: Directory for storing logs generated during scraping processes.
+
+- **venv/**: Virtual environment setup for managing project dependencies.
+
+## **Scraper Overview**
+
+The scraper module is responsible for collecting data from external platforms and preparing it for analysis. It includes:
+
+### **Main Pipeline** (`data_extraction/main_pipeline.py`)
+- Executes the full scraping process, extracting data for:
+  - Leagues, teams, players, matches, and statistics.
+- It´s posible to only select one part of the scraping process.
+
+### **Utilities and Logging**
+- Includes helper functions for:
+  - Logging.
+  - Error handling.
+- Generates detailed logs in `data_extraction/logs/` for debugging purposes.
 
 ### Requirements
+- Python 3.10 or higher
+- Required libraries are listed in `requirements.txt`.
 
 ### Installation Steps
+1. **Clone the repository**:
+   ```bash
+   git clone https://gitlab.com/HP-SCDS/Observatorio/2024-2025/footballperformancescore/ule-footballperformancescore.git
+
+2. **Navigate to the project directory**:
+    ```bash
+    cd ule-footballperformancescore
+
+3. **Set up the virtual environment**:
+    python -m venv venv
+    source venv/bin/activate  # Linux/macOS
+    venv\Scripts\activate  # Windows
+
+4. **Install dependencies**:
+    pip install -r requirements.txt
+
+5. **Configure de database**:
+    Use the scripts available in the `data/` directory to set up and configure the database.
 
 ## Usage
+
+### Scraper
+
+1. Run the main pipeline to scrape and process data:
+    python src/data_extraction/main_pipeline.py
+
+2. View detailed logs in the `logs/` directory for process insights.
+
 
 ## Database Configuration
 
 See detailed instructions for setting up the database at [`docs/database_setup.md`](docs/database_setup.md).
 
-
 ### Automated Pipeline
 
-The pipeline automatically detects when a team plays a match and updates the data after it finishes.
+In the future of the project the pipeline automatically detects when a team plays a match and updates the data after it finishes.
 
 ## Support
 
@@ -47,9 +106,8 @@ If you encounter problems or have questions about the project, you can open an [
 
 ### Upcoming Improvements
 
-1. **Scraping Implementation**: Develop the necessary code for scraping data.
-2. **Complete Project Definition**: Finalize and refine the ideas behind the project.
-3. **UI Design**: Design the user interface.
+1. **Complete Project Definition**: Finalize and refine the ideas behind the project.
+2. **UI Design**: Design the user interface.
 
 ## Contributions
 
