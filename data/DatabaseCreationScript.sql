@@ -1,7 +1,7 @@
 -- Create database. If it already exist it will be eliminated.
-DROP DATABASE IF EXISTS football_score_performance_database;
+DROP DATABASE IF EXISTS football_performance_score_database;
 CREATE DATABASE football_performance_score_database CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE football_score_performance_database;
+USE football_performance_score_database;
 
 CREATE TABLE `leagues` (
   `league_id` int PRIMARY KEY AUTO_INCREMENT,
