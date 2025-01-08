@@ -137,6 +137,7 @@ This project is licensed under the MIT License. See the `LICENSE.md` file for mo
 - [3.Backlog.pdf](/uploads/1e5d2ef7097b3a393e175d32925f5105/3._Backlog.pdf)
 - [4.Data Storage Strategy.pdf](/uploads/e6fade50b66188b4a4a556e8c4723d10/4._Data_storage_strategy.pdf)
 - [5.Database Design.pdf](/uploads/31e081f0b3756c37d40aceff47bdd4f0/5._Database_design..pdf)
+- [6.Scraping Analysis.pdf](/uploads/62e8f93ab2243d70a9a5084530888285/6._Scraping_Analysis..pdf)
 
 ## Project Status
 
