@@ -17,7 +17,7 @@ The Football Performance Score project gathers performance data from football pl
 
 ## Project Structure
 
-- **scraping/**: Scraping scripts to gather data.
+- **data_extraction/**: Scraping scripts to gather data.
 - **data/**: Storage of collected data related.
 - **processing/**: Code for processing and cleaning the collected data.
 - **dashboards/**: Code to update visual dashboards showing player performance data.
