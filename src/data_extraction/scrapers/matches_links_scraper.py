@@ -3,7 +3,7 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
-from utils.logging_config import setup_logger
+from src.utils.log_config import setup_logger
 
 # Configure logger for match_links_scraper
 logger = setup_logger('match_links_scraper', 'match_links_scraper.log')

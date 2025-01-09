@@ -20,7 +20,7 @@ The Football Performance Score project gathers performance data from football pl
 - **data/**: Contains database backups and scripts for creating and managing the database.
   - `08-01_Backup_DB`: Backup of the latest database state.
   - `create_DB`: Script for initializing the database.
-  - `DatabaseCreationScript`: SQL script for generating the database schema.
+  - `DatabaseCreationScript`: SQL script for generating the database.
 
 - **docs/**: Documentation files related to database setup, design, and positional roles.
   - `Database Setup`: Step-by-step guide for setting up the database.
@@ -34,33 +34,36 @@ The Football Performance Score project gathers performance data from football pl
       - **scrapers/**: Modules to scrape match, team, and player data.
       - **processors/**: Code for cleaning and processing the scraped data.
       - **utils/**: Utility functions for logging and error handling.
+      - **logs/**: Directory for storing logs generated during scraping processes.
   - **leagues_teams_players_scraper/**: Specific scrapers for leagues, teams, and players.
   - **match_data_scraper/**: Modules focused on extracting match-specific data.
-
-- **logs/**: Directory for storing logs generated during scraping processes.
-
+  - **match_management/**: Contains modules for selecting a specific match.
+    - `main.py`: Acts as the entry point for match-related functionalities, like selecting leagues, teams, and matches.
+    - `team_match_service.py`: Encapsulates the logic for interacting with the database, which is well-organized and fits the service pattern.
+    - `db_connection.py`: A standalone module for establishing database connections is a clean separation of concerns.
 - **venv/**: Virtual environment setup for managing project dependencies.
 
 ## **Scraper Overview**
 
 The scraper module is responsible for collecting data from external platforms and preparing it for analysis. It includes:
 
-### **Main Pipeline** (`data_extraction/main_pipeline.py`)
-- Executes the full scraping process, extracting data for:
-  - Leagues, teams, players, matches, and statistics.
-- It´s posible to only select one part of the scraping process.
+- **Main Pipeline** (`data_extraction/main_pipeline.py`)
+  - Executes the full scraping process, extracting data for:
+    - Leagues, teams, players, matches, and statistics.
+  - It´s posible to only select one part of the scraping process.
+  
 
-### **Utilities and Logging**
-- Includes helper functions for:
-  - Logging.
-  - Error handling.
-- Generates detailed logs in `data_extraction/logs/` for debugging purposes.
+- **Utilities and Logging**
+  - Includes helper functions for:
+    - Logging.
+    - Error handling.
+  - Generates detailed logs in `data_extraction/logs/` for debugging purposes.
 
-### Requirements
+## Requirements
 - Python 3.10 or higher
 - Required libraries are listed in `requirements.txt`.
 
-### Installation Steps
+## Installation Steps
 1. **Clone the repository**:
    ```bash
    git clone https://gitlab.com/HP-SCDS/Observatorio/2024-2025/footballperformancescore/ule-footballperformancescore.git
@@ -70,14 +73,19 @@ The scraper module is responsible for collecting data from external platforms an
     cd ule-footballperformancescore
 
 3. **Set up the virtual environment**:
+    ```bash
     python -m venv venv
     source venv/bin/activate  # Linux/macOS
+    ```
+   ```bash
     venv\Scripts\activate  # Windows
 
 4. **Install dependencies**:
+    ```bash
     pip install -r requirements.txt
 
 5. **Configure de database**:
+
     Use the scripts available in the `data/` directory to set up and configure the database.
 
 ## Usage
@@ -85,10 +93,15 @@ The scraper module is responsible for collecting data from external platforms an
 ### Scraper
 
 1. Run the main pipeline to scrape and process data:
+    ```bash
     python src/data_extraction/main_pipeline.py
 
 2. View detailed logs in the `logs/` directory for process insights.
 
+### Match Selector
+1. Run main.py to execute the script:
+   ```bash
+   python src/match_management/main.py
 
 ## Database Configuration
 

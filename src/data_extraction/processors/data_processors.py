@@ -1,6 +1,6 @@
 import pandas as pd
 
-from utils.logging_config import setup_logger
+from src.utils.log_config import setup_logger
 
 # Configure logger for this module
 logger = setup_logger('data_processors', 'data_processors.log')

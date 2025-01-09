@@ -2,7 +2,7 @@ from contextlib import contextmanager
 
 import mysql.connector
 
-from utils.logging_config import setup_logger
+from src.utils.log_config import setup_logger
 
 # Configure logger for database_connections
 logger = setup_logger('database_connections', 'database_connections.log')

@@ -2,8 +2,8 @@ import re
 from rich.progress import Progress, BarColumn, TextColumn, TimeRemainingColumn
 
 from scrapers import scrape_leagues_and_teams_main, scrape_match_links_main, scrape_matches_main
-from utils import setup_logger
-from utils.display_utils import display_logo
+from src.utils import setup_logger
+from src.utils.display_utils import display_logo
 
 # Setup logging
 logger = setup_logger("data_extraction", "data_extraction.log")

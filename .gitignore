@@ -16,3 +16,4 @@ __pycache__/
 
 # Ignorar logs
 src/data_extraction/logs/
+src/match_management/logs/
