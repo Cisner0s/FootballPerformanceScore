@@ -7,8 +7,8 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-from src.data_extraction.database import database_connections  # Assuming this contains database management functions
-from src.data_extraction.processors.data_processors import (
+from data_extraction.database import database_connections  # Assuming this contains database management functions
+from data_extraction.processors.data_processors import (
     process_summary_data,
     process_passing_data,
     process_passing_types_data,
@@ -17,7 +17,7 @@ from src.data_extraction.processors.data_processors import (
     process_miscellaneous_data,
     process_goalkeeper_stats,
 )
-from src.utils.log_config import setup_logger
+from data_extraction.utils.log_config import setup_logger
 
 # Configure logger for this module
 logger = setup_logger('match_scraper', 'match_scraper.log')

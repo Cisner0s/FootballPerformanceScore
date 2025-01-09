@@ -1,5 +1,5 @@
-from src.utils.log_config import setup_logger
-from src.match_management.db_connection import connect_to_db
+from match_management.utils.log_config import setup_logger
+from match_management.db_connection import connect_to_db
 
 # Configure logger for team_match_service.py
 logger = setup_logger(name="team_match_service", log_file="team_match_service.log")

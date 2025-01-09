@@ -1,8 +1,8 @@
-from src.match_management.team_match_service import TeamMatchService
-from src.utils.log_config import setup_logger
+from match_management.team_match_service import TeamMatchService
+from match_management.utils.log_config import setup_logger
 
 # Configure logger for main.py
-logger = setup_logger(name="main_logger", log_file="main.log", )
+logger = setup_logger(name="match_selection", log_file="match_selection.log", )
 
 def main():
     logger.info("Program started.")

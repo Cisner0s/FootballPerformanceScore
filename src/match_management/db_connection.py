@@ -1,6 +1,6 @@
 import mysql.connector
 
-from src.utils.log_config import setup_logger
+from match_management.utils.log_config import setup_logger
 
 # Configure logger for database_connections
 logger = setup_logger('db_connection', 'db_connection.log')

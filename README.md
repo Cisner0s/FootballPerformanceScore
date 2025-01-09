@@ -92,16 +92,16 @@ The scraper module is responsible for collecting data from external platforms an
 
 ### Scraper
 
-1. Run the main pipeline to scrape and process data:
+1. Run the main pipeline to scrape and process data (in ule-footballperformancescore\src):
     ```bash
-    python src/data_extraction/main_pipeline.py
+    python -m data_extraction.main_pipeline
 
 2. View detailed logs in the `logs/` directory for process insights.
 
 ### Match Selector
-1. Run main.py to execute the script:
+1. Run main.py to execute the script (in ule-footballperformancescore\src):
    ```bash
-   python src/match_management/main.py
+   python -m match_management.main
 
 ## Database Configuration
 

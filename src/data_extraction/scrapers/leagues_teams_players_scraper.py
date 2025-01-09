@@ -6,9 +6,9 @@ from datetime import datetime
 import requests
 from bs4 import BeautifulSoup
 
-from src.data_extraction.database.database_connections import get_db_cursor, insert_league_data, get_league_from_db, insert_team_data, \
+from data_extraction.database.database_connections import get_db_cursor, insert_league_data, get_league_from_db, insert_team_data, \
     insert_players_and_positions
-from src.utils.log_config import setup_logger
+from data_extraction.utils.log_config import setup_logger
 
 # Configure logger for leagues_teams_players_scraper
 logger = setup_logger('leagues_teams_players_scraper', 'leagues_teams_players_scraper.log')
