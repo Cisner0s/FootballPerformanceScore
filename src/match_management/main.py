@@ -101,6 +101,47 @@ def main():
         print("\nPlayers and Statistics DataFrame:")
         print(players_stats_df)
 
+        # Ask the user if they want to filter by a specific player or position
+        while True:
+            filter_choice = input("\nDo you want to view statistics for a specific player? (yes/no): ").strip().lower()
+            if filter_choice in ['yes', 'no']:
+                break
+            print("Invalid choice. Please enter 'yes' or 'no'.")
+
+        if filter_choice == 'yes':
+            # Offer search options: by name or by position
+            while True:
+                search_option = input("\nSearch by (1) Name or (2) Position: ").strip()
+                if search_option in ['1', '2']:
+                    break
+                print("Invalid choice. Please enter '1' or '2'.")
+
+            if search_option == '1':
+                # Search by player name
+                search_name = input("Enter the player's name (first or last): ").strip().lower()
+                filtered_df = players_stats_df[
+                    players_stats_df['first_name'].str.lower(search_name) |
+                    players_stats_df['last_name'].str.lower(search_name)
+                    ]
+            elif search_option == '2':
+                # Search by position
+                print("Available positions in the match:")
+                print(players_stats_df['played_positions'].unique())
+                search_position = input("Enter the position to filter by: ").strip()
+                filtered_df = players_stats_df[
+                    players_stats_df['played_positions'] == search_position
+                ]
+
+            # Display the filtered DataFrame
+            if not filtered_df.empty:
+                print("\nFiltered Player Statistics:")
+                print(filtered_df)
+            else:
+                print("\nNo players found matching your criteria.")
+
+        else:
+            print("\nShowing all players and statistics.")
+
 
     except Exception as e:
         logger.error(f"Unexpected error in the program: {e}")

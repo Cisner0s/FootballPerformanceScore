@@ -10,3 +10,127 @@
 2025-01-10 15:49:43,120 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
 2025-01-10 15:49:45,263 - INFO - Details retrieved for match ID 214.
 2025-01-10 15:49:45,274 - INFO - All statistics retrieved for match ID 214.
+2025-01-10 16:48:37,727 - INFO - Database connection successfully established.
+2025-01-10 16:48:37,731 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 16:48:39,882 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 16:48:40,581 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 16:48:42,362 - INFO - Details retrieved for match ID 203.
+2025-01-10 16:48:42,395 - INFO - All statistics retrieved for match ID 203.
+2025-01-10 17:04:49,066 - INFO - Database connection successfully established.
+2025-01-10 17:04:49,069 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:04:51,476 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 17:04:51,692 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 17:04:53,600 - INFO - Details retrieved for match ID 65.
+2025-01-10 17:04:53,621 - INFO - All statistics retrieved for match ID 65.
+2025-01-10 17:07:01,700 - INFO - Database connection successfully established.
+2025-01-10 17:07:01,703 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:07:02,540 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 17:07:02,787 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 17:07:03,054 - INFO - Details retrieved for match ID 58.
+2025-01-10 17:07:03,073 - INFO - All statistics retrieved for match ID 58.
+2025-01-10 17:09:12,245 - INFO - Database connection successfully established.
+2025-01-10 17:09:12,246 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:09:15,086 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 17:09:15,944 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 17:09:16,648 - INFO - Details retrieved for match ID 65.
+2025-01-10 17:09:16,657 - INFO - Details retrieved for match ID 65.
+2025-01-10 17:09:16,669 - INFO - Players and positions retrieved for match ID 65.
+2025-01-10 17:09:16,682 - INFO - All statistics retrieved for match ID 65.
+2025-01-10 17:12:50,798 - INFO - Database connection successfully established.
+2025-01-10 17:12:50,800 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:12:52,753 - INFO - Retrieved 20 teams for league ID '10'.
+2025-01-10 17:12:53,934 - INFO - Retrieved 19 matches for team 'Fiorentina'.
+2025-01-10 17:12:54,760 - INFO - Details retrieved for match ID 980.
+2025-01-10 17:12:54,769 - INFO - Details retrieved for match ID 980.
+2025-01-10 17:12:54,775 - INFO - Players and positions retrieved for match ID 980.
+2025-01-10 17:12:54,788 - INFO - All statistics retrieved for match ID 980.
+2025-01-10 17:14:57,600 - INFO - Database connection successfully established.
+2025-01-10 17:14:57,601 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:14:59,655 - INFO - Retrieved 20 teams for league ID '11'.
+2025-01-10 17:15:00,471 - INFO - Retrieved 38 matches for team 'Corinthians'.
+2025-01-10 17:15:07,741 - INFO - Details retrieved for match ID 465.
+2025-01-10 17:15:07,754 - INFO - Players and positions retrieved for match ID 465.
+2025-01-10 17:15:07,770 - INFO - All statistics retrieved for match ID 465.
+2025-01-10 17:18:09,353 - INFO - Database connection successfully established.
+2025-01-10 17:18:09,354 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:18:12,311 - INFO - Retrieved 24 teams for league ID '24'.
+2025-01-10 17:18:14,434 - INFO - Retrieved 0 matches for team 'Leeds United'.
+2025-01-10 17:18:27,212 - INFO - Database connection successfully established.
+2025-01-10 17:18:27,212 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:18:38,275 - INFO - Retrieved 18 teams for league ID '9'.
+2025-01-10 17:18:39,948 - INFO - Retrieved 16 matches for team 'Lyon'.
+2025-01-10 17:18:42,044 - INFO - Details retrieved for match ID 1171.
+2025-01-10 17:18:42,061 - INFO - Players and positions retrieved for match ID 1171.
+2025-01-10 17:18:42,076 - INFO - All statistics retrieved for match ID 1171.
+2025-01-10 17:19:42,755 - INFO - Database connection successfully established.
+2025-01-10 17:19:42,757 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:19:44,285 - INFO - Retrieved 24 teams for league ID '24'.
+2025-01-10 17:19:47,292 - INFO - Retrieved 0 matches for team 'Sheffield Utd'.
+2025-01-10 17:19:52,203 - INFO - Database connection successfully established.
+2025-01-10 17:19:52,205 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:19:56,584 - INFO - Retrieved 24 teams for league ID '24'.
+2025-01-10 17:19:59,913 - INFO - Retrieved 0 matches for team 'Sunderland'.
+2025-01-10 17:20:05,664 - INFO - Database connection successfully established.
+2025-01-10 17:20:05,665 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:20:06,685 - INFO - Retrieved 24 teams for league ID '24'.
+2025-01-10 17:20:09,365 - INFO - Retrieved 0 matches for team 'Middlesbrough'.
+2025-01-10 17:20:13,346 - INFO - Database connection successfully established.
+2025-01-10 17:20:13,348 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:20:14,268 - INFO - Retrieved 24 teams for league ID '24'.
+2025-01-10 17:20:16,443 - INFO - Retrieved 0 matches for team 'Plymouth Argyle'.
+2025-01-10 17:58:48,831 - INFO - Database connection successfully established.
+2025-01-10 17:58:48,835 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 17:58:56,228 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 17:58:57,561 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 17:58:58,512 - INFO - Details retrieved for match ID 69.
+2025-01-10 17:58:58,529 - INFO - Players and positions retrieved for match ID 69.
+2025-01-10 17:58:58,545 - INFO - All statistics retrieved for match ID 69.
+2025-01-10 18:00:03,383 - INFO - Database connection successfully established.
+2025-01-10 18:00:03,388 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 18:00:05,146 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 18:00:06,002 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 18:00:08,402 - INFO - Details retrieved for match ID 214.
+2025-01-10 18:00:08,421 - INFO - Players and positions retrieved for match ID 214.
+2025-01-10 18:00:08,450 - INFO - All statistics retrieved for match ID 214.
+2025-01-10 18:00:29,318 - INFO - Database connection successfully established.
+2025-01-10 18:00:29,323 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 18:00:30,736 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 18:00:31,619 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 18:00:38,566 - INFO - Details retrieved for match ID 214.
+2025-01-10 18:00:38,580 - INFO - Players and positions retrieved for match ID 214.
+2025-01-10 18:00:38,597 - INFO - All statistics retrieved for match ID 214.
+2025-01-10 18:00:58,734 - INFO - Database connection successfully established.
+2025-01-10 18:00:58,738 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 18:01:04,453 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 18:01:05,281 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 18:01:08,172 - INFO - Details retrieved for match ID 214.
+2025-01-10 18:01:08,185 - INFO - Players and positions retrieved for match ID 214.
+2025-01-10 18:01:08,202 - INFO - All statistics retrieved for match ID 214.
+2025-01-10 18:01:51,938 - INFO - Database connection successfully established.
+2025-01-10 18:01:51,944 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 18:01:53,128 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 18:01:54,249 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 18:01:56,241 - INFO - Details retrieved for match ID 214.
+2025-01-10 18:01:56,259 - INFO - Players and positions retrieved for match ID 214.
+2025-01-10 18:01:56,272 - INFO - All statistics retrieved for match ID 214.
+2025-01-10 18:02:17,935 - INFO - Database connection successfully established.
+2025-01-10 18:02:17,937 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 18:02:18,740 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 18:02:19,023 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 18:02:21,147 - INFO - Details retrieved for match ID 214.
+2025-01-10 18:02:21,157 - INFO - Players and positions retrieved for match ID 214.
+2025-01-10 18:02:21,162 - INFO - All statistics retrieved for match ID 214.
+2025-01-10 18:03:21,668 - INFO - Database connection successfully established.
+2025-01-10 18:03:21,671 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 18:03:24,353 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 18:03:25,649 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 18:03:27,068 - INFO - Details retrieved for match ID 214.
+2025-01-10 18:03:27,084 - INFO - Players and positions retrieved for match ID 214.
+2025-01-10 18:03:27,098 - INFO - All statistics retrieved for match ID 214.
+2025-01-10 18:05:10,738 - INFO - Database connection successfully established.
+2025-01-10 18:05:10,743 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 18:05:12,088 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 18:05:12,925 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 18:05:14,151 - INFO - Details retrieved for match ID 214.
+2025-01-10 18:05:14,167 - INFO - Players and positions retrieved for match ID 214.
+2025-01-10 18:05:14,180 - INFO - All statistics retrieved for match ID 214.
