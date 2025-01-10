@@ -1,0 +1,12 @@
+2025-01-10 15:48:09,868 - INFO - Database connection successfully established.
+2025-01-10 15:48:09,869 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 15:48:13,765 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 15:48:14,695 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 15:48:18,592 - INFO - Details retrieved for match ID 214.
+2025-01-10 15:48:18,641 - INFO - All statistics retrieved for match ID 214.
+2025-01-10 15:49:39,569 - INFO - Database connection successfully established.
+2025-01-10 15:49:39,570 - INFO - Retrieved 7 leagues from the database.
+2025-01-10 15:49:41,509 - INFO - Retrieved 20 teams for league ID '7'.
+2025-01-10 15:49:43,120 - INFO - Retrieved 18 matches for team 'Atlético Madrid'.
+2025-01-10 15:49:45,263 - INFO - Details retrieved for match ID 214.
+2025-01-10 15:49:45,274 - INFO - All statistics retrieved for match ID 214.

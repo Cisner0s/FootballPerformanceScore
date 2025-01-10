@@ -142,22 +142,22 @@ def insert_players_and_positions(cursor, players, player_positions):
         None
     """
     position_map = {
-        "GK": 1, "PO": 1,  # Porteros
-        "CB": 2, "DC": 2,  # Defensa central
-        "LB": 3, "LI": 3,  # Lateral izquierdo
-        "RB": 4, "LD": 4,  # Lateral derecho
-        "FB": 5, "LT": 5,  # Defensores laterales
-        "DF": 6,  # Defensores
-        "DM": 7, "MCD": 7,  # Mediocampistas defensivos
-        "CM": 8, "MC": 8,  # Mediocampistas centrales
-        "LM": 9, "CI": 9,  # Centrocampistas izquierdos
-        "RM": 10, "CD": 10,  # Centrocampistas derechos
-        "WM": 11, "INT": 11,  # Volantes
-        "AM": 12, "MCO": 12,  # Centrocampistas de ataque
-        "MF": 13, "CC": 13,  # Centrocampistas
-        "LW": 14, "VI": 14,  # Volantes izquierdos
-        "RW": 15, "VD": 15,  # Volantes derechos
-        "FW": 16, "DL": 16  # Delanteros
+        1: "PO",  # Porteros
+        2: "DC",  # Defensa central
+        3: "LI",  # Lateral izquierdo
+        4: "LD",  # Lateral derecho
+        5: "LT",  # Defensores laterales
+        6: "DF",  # Defensores
+        7: "MCD",  # Mediocampistas defensivos
+        8: "MC",  # Mediocampistas centrales
+        9: "CI",  # Centrocampistas izquierdos
+        10: "CD",  # Centrocampistas derechos
+        11: "INT",  # Volantes
+        12: "MCO",  # Centrocampistas de ataque
+        13: "CC",  # Centrocampistas
+        14: "VI",  # Volantes izquierdos
+        15: "VD",  # Volantes derechos
+        16: "DL"  # Delanteros
     }
 
     for player in players:
@@ -324,9 +324,22 @@ def insert_player_stats(match_id, player_id, jersey_number, positions, minutes_p
     stats_data = (match_id, player_id, jersey_number, minutes_played, goals, assists, yellow_cards, red_cards)
 
     position_map = {
-        1: "GK", 2: "CB", 3: "LB", 4: "RB", 5: "FB", 6: "DF",
-        7: "DM", 8: "CM", 9: "LM", 10: "RM", 11: "WM", 12: "AM",
-        13: "MF", 14: "LW", 15: "RW", 16: "FW"
+        1: "PO",  # Porteros
+        2: "DC",  # Defensa central
+        3: "LI",  # Lateral izquierdo
+        4: "LD",  # Lateral derecho
+        5: "LT",  # Defensores laterales
+        6: "DF",  # Defensores
+        7: "MCD",  # Mediocampistas defensivos
+        8: "MC",  # Mediocampistas centrales
+        9: "CI",  # Centrocampistas izquierdos
+        10: "CD",  # Centrocampistas derechos
+        11: "INT",  # Volantes
+        12: "MCO",  # Centrocampistas de ataque
+        13: "CC",  # Centrocampistas
+        14: "VI",  # Volantes izquierdos
+        15: "VD",  # Volantes derechos
+        16: "DL"  # Delanteros
     }
 
     position_query = """
