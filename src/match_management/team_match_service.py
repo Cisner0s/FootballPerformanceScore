@@ -142,10 +142,14 @@ class TeamMatchService:
             p.player_id, p.team_id, p.first_name, p.last_name, 
             p.nationality, p.birth_date, p.image_path,
             GROUP_CONCAT(DISTINCT pp.position_id) AS habitual_positions,
-            GROUP_CONCAT(DISTINCT ppm.position_id) AS played_positions
+            GROUP_CONCAT(DISTINCT pos.abbreviation) AS habitual_positions_abbreviation,
+            GROUP_CONCAT(DISTINCT ppm.position_id) AS played_positions,
+            GROUP_CONCAT(DISTINCT pos2.abbreviation) AS played_positions_abbreviation
         FROM players p
         LEFT JOIN player_positions pp ON p.player_id = pp.player_id
+        LEFT JOIN positions pos ON pp.position_id = pos.position_id
         JOIN player_positions_in_match ppm ON p.player_id = ppm.player_id
+        LEFT JOIN positions pos2 ON ppm.position_id = pos2.position_id
         WHERE ppm.match_id = %s
         GROUP BY p.player_id;
         """
@@ -261,7 +265,8 @@ class TeamMatchService:
         # Rearrange columns: basic information first, statistics afterward
         basic_columns = [
             "player_id", "team_id", "first_name", "last_name", "nationality",
-            "birth_date", "image_path", "habitual_positions", "played_positions"
+            "birth_date", "image_path", "habitual_positions_abbreviation",
+            "played_positions_abbreviation"
         ]
         stat_columns = [col for col in df.columns if col not in basic_columns]
         df = df[basic_columns + stat_columns]

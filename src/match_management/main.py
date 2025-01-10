@@ -124,12 +124,12 @@ def main():
                     players_stats_df['last_name'].str.lower(search_name)
                     ]
             elif search_option == '2':
-                # Search by position
-                print("Available positions in the match:")
-                print(players_stats_df['played_positions'].unique())
-                search_position = input("Enter the position to filter by: ").strip()
+                # Search by position abbreviation
+                print("Available position abbreviations in the match:")
+                print(players_stats_df['played_positions_abbreviation'].unique())
+                search_position = input("Enter the exact position abbreviation to filter by: ").strip()
                 filtered_df = players_stats_df[
-                    players_stats_df['played_positions'] == search_position
+                    players_stats_df['played_positions_abbreviation'] == search_position
                 ]
 
             # Display the filtered DataFrame
