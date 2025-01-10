@@ -91,16 +91,16 @@ def main():
         print("\nMatch Details DataFrame:")
         print(match_df)
 
-        # 5. Retrieve players and stats
-        players_stats = service.get_all_player_stats(match_id)
-        if not players_stats:
-            print("No player statistics found.")
+        # 5. Retrieve consolidated data for players and stats
+        players_stats_df = service.consolidate_all_match_data(match_id)
+        if players_stats_df.empty:
+            print("No player data or statistics found.")
             return
 
-        # Create DataFrame for players and stats
-        players_stats_df = pd.DataFrame(players_stats)
+        # Display the DataFrame
         print("\nPlayers and Statistics DataFrame:")
         print(players_stats_df)
+
 
     except Exception as e:
         logger.error(f"Unexpected error in the program: {e}")

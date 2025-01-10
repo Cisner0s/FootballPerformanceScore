@@ -101,6 +101,9 @@ class TeamMatchService:
         SELECT 
             m.match_id, m.match_date, m.stadium,
             ht.name AS home_team, at.name AS away_team,
+            ht.manager AS home_team_manager, at.manager AS away_team_manager,
+            ht.image_path AS home_team_image_path, 
+            at.image_path AS away_team_image_path,
             m.home_score, m.away_score
         FROM matches m
         JOIN teams ht ON m.home_team_id = ht.team_id
@@ -124,7 +127,6 @@ class TeamMatchService:
         finally:
             cursor.close()
 
-
     def get_players_and_positions(self, match_id):
         """
         Retrieve players with their habitual positions and played positions for a specific match.
@@ -137,11 +139,12 @@ class TeamMatchService:
         """
         query = """
         SELECT 
-            p.player_id, p.first_name, p.last_name, p.team_id,
+            p.player_id, p.team_id, p.first_name, p.last_name, 
+            p.nationality, p.birth_date, p.image_path,
             GROUP_CONCAT(DISTINCT pp.position_id) AS habitual_positions,
             GROUP_CONCAT(DISTINCT ppm.position_id) AS played_positions
         FROM players p
-        JOIN player_positions pp ON p.player_id = pp.player_id
+        LEFT JOIN player_positions pp ON p.player_id = pp.player_id
         JOIN player_positions_in_match ppm ON p.player_id = ppm.player_id
         WHERE ppm.match_id = %s
         GROUP BY p.player_id;
@@ -219,21 +222,25 @@ class TeamMatchService:
         Returns:
             pd.DataFrame: A DataFrame containing all data for the match.
         """
-        # Get match details
-        match_details = self.get_match_details(match_id)
-        # Get players and positions
+        # Retrieve match details
+        #match_details = self.get_match_details(match_id)
+
+        # Retrieve basic player information
         players = self.get_players_and_positions(match_id)
-        # Get all player statistics
+
+        # Retrieve full player statistics
         all_stats = self.get_all_player_stats(match_id)
 
-        # Map stats by player_id
+        # Create a dictionary of statistics based on player_id
         stats_dict = {stat["player_id"]: stat for stat in all_stats}
 
-        # Combine players with their stats
+        # Combine basic player information with their statistics
         for player in players:
-            player.update(stats_dict.get(player["player_id"], {}))
+            # Add statistics to the player, or fill with None if no statistics are available
+            player.update(stats_dict.get(player["player_id"], {col: None for col in all_stats[0].keys()}))
 
         # Add match details to each player
+        '''
         for player in players:
             player.update({
                 "match_id": match_details["match_id"],
@@ -241,11 +248,25 @@ class TeamMatchService:
                 "stadium": match_details["stadium"],
                 "home_team": match_details["home_team"],
                 "away_team": match_details["away_team"],
+                "home_team_image_path": match_details["home_team_image_path"],
+                "away_team_image_path": match_details["away_team_image_path"],
                 "home_score": match_details["home_score"],
                 "away_score": match_details["away_score"],
             })
+        '''
 
         # Convert to DataFrame
-        return pd.DataFrame(players)
+        df = pd.DataFrame(players)
+
+        # Rearrange columns: basic information first, statistics afterward
+        basic_columns = [
+            "player_id", "team_id", "first_name", "last_name", "nationality",
+            "birth_date", "image_path", "habitual_positions", "played_positions"
+        ]
+        stat_columns = [col for col in df.columns if col not in basic_columns]
+        df = df[basic_columns + stat_columns]
+
+        return df
+
 
 
