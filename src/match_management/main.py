@@ -1,7 +1,9 @@
 import pandas as pd
 
-from match_management.team_match_service import TeamMatchService
+from match_management.services.team_match_service import TeamMatchService
 from match_management.utils.log_config import setup_logger
+from match_management.utils.display_utils import display_logo
+
 
 # Configurar pandas para mostrar todas las filas y columnas
 pd.set_option('display.max_rows', None)  # Muestra todas las filas
@@ -20,6 +22,8 @@ def main():
         # 1. List leagues
         leagues = service.get_leagues()
         logger.info(f"{len(leagues)} leagues available.")
+
+        display_logo()
 
         print("Available leagues:")
         for i, league in enumerate(leagues):

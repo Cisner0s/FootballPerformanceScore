@@ -1,19 +1,34 @@
 import pandas as pd
+import pymysql
 
 from match_management.utils.log_config import setup_logger
-from match_management.db_connection import connect_to_db
+from match_management.services.db_connection import connect_to_db
 
 # Configure logger for team_match_service.py
 logger = setup_logger(name="team_match_service", log_file="team_match_service.log")
 
 class TeamMatchService:
-    def __init__(self):
+    def __init__(self, connection=None):
         try:
-            self.connection = connect_to_db()
+            # Permite inyectar una conexión existente o crea una nueva
+            self.connection = connection or connect_to_db()
+            if not self.connection.open:
+                raise Exception("Connection to the database is not open.")
             logger.info("Database connection successfully established.")
         except Exception as e:
             logger.error(f"Error connecting to the database: {e}")
             raise
+
+    def reconnect(self):
+        """Reestablece la conexión a la base de datos."""
+        try:
+            logger.info("Reconnecting to the database...")
+            self.connection = connect_to_db()
+            logger.info("Database reconnection successful.")
+        except Exception as e:
+            logger.error(f"Failed to reconnect to the database: {e}")
+            raise
+
 
     def get_leagues(self):
         """Retrieve all leagues along with their country from the leagues table."""
@@ -111,7 +126,7 @@ class TeamMatchService:
         WHERE m.match_id = %s;
         """
         try:
-            cursor = self.connection.cursor(dictionary=True)
+            cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
             cursor.execute(query, (match_id,))
             match_details = cursor.fetchone()
 
@@ -154,7 +169,7 @@ class TeamMatchService:
         GROUP BY p.player_id;
         """
         try:
-            cursor = self.connection.cursor(dictionary=True)
+            cursor = self.connection.cursor(cursor=pymysql.cursors.DictCursor)
             cursor.execute(query, (match_id,))
             players = cursor.fetchall()
 
@@ -203,18 +218,14 @@ class TeamMatchService:
         WHERE s.match_id = %s;
         """
         try:
-            cursor = self.connection.cursor(dictionary=True)
-            cursor.execute(query, (match_id,))
-            all_stats = cursor.fetchall()
-
-            logger.info(f"All statistics retrieved for match ID {match_id}.")
-            return all_stats
-
+            with self.connection.cursor(cursor=pymysql.cursors.DictCursor) as cursor:
+                cursor.execute(query, (match_id,))
+                all_stats = cursor.fetchall()
+                logger.info(f"All statistics retrieved for match ID {match_id}.")
+                return all_stats
         except Exception as e:
             logger.error(f"Error retrieving all statistics for match ID {match_id}: {e}")
             raise
-        finally:
-            cursor.close()
 
     def consolidate_all_match_data(self, match_id):
         """
