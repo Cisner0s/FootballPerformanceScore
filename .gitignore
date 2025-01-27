@@ -14,7 +14,9 @@
 *.pyc
 __pycache__/
 
-# Ignorar logs
-src/match_management/logs/*.log
-src/logs
+# Ignorar archivos de logs
+*.log
+src/data_extraction/logs/
+src/match_management/app/logs/
+
 
