@@ -324,22 +324,9 @@ def insert_player_stats(match_id, player_id, jersey_number, positions, minutes_p
     stats_data = (match_id, player_id, jersey_number, minutes_played, goals, assists, yellow_cards, red_cards)
 
     position_map = {
-        1: "PO",  # Porteros
-        2: "DC",  # Defensa central
-        3: "LI",  # Lateral izquierdo
-        4: "LD",  # Lateral derecho
-        5: "LT",  # Defensores laterales
-        6: "DF",  # Defensores
-        7: "MCD",  # Mediocampistas defensivos
-        8: "MC",  # Mediocampistas centrales
-        9: "CI",  # Centrocampistas izquierdos
-        10: "CD",  # Centrocampistas derechos
-        11: "INT",  # Volantes
-        12: "MCO",  # Centrocampistas de ataque
-        13: "CC",  # Centrocampistas
-        14: "VI",  # Volantes izquierdos
-        15: "VD",  # Volantes derechos
-        16: "DL"  # Delanteros
+        1: "GK", 2: "CB", 3: "LB", 4: "RB", 5: "FB", 6: "DF",
+        7: "DM", 8: "CM", 9: "LM", 10: "RM", 11: "WM", 12: "AM",
+        13: "MF", 14: "LW", 15: "RW", 16: "FW"
     }
 
     position_query = """
