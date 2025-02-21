@@ -55,6 +55,54 @@ class TeamMetrics:
             self.store_metrics(calculated_data, "team_offensive_efficiency")
         logger.info("Finished processing team_offensive_efficiency.")
 
+        logger.info("Fetching data for team_avg_progressive_passes...")
+        data = self.fetch_team_avg_progressive_passes()
+        if data is not None and not data.empty:
+            logger.info("Calculating team average progressive passes...")
+            calculated_data = self.calculate_team_avg_progressive_passes(data)
+            self.store_metrics(calculated_data, "team_avg_progressive_passes")
+        logger.info("Finished processing team_avg_progressive_passes.")
+
+        logger.info("Fetching data for team_defensive_activity...")
+        data = self.fetch_team_defensive_activity()
+        if data is not None and not data.empty:
+            logger.info("Calculating team defensive activity...")
+            calculated_data = self.calculate_team_defensive_activity(data)
+            self.store_metrics(calculated_data, "team_defensive_activity")
+        logger.info("Finished processing team_defensive_activity.")
+
+        logger.info("Fetching data for team_effective_shot_ratio...")
+        data = self.fetch_team_effective_shot_ratio()
+        if data is not None and not data.empty:
+            logger.info("Calculating team effective shot ratio...")
+            calculated_data = self.calculate_team_effective_shot_ratio(data)
+            self.store_metrics(calculated_data, "team_effective_shot_ratio")
+        logger.info("Finished processing team_effective_shot_ratio.")
+
+        logger.info("Fetching data for possession_efficiency...")
+        data = self.fetch_possession_efficiency()
+        if data is not None and not data.empty:
+            logger.info("Calculating possession efficiency...")
+            calculated_data = self.calculate_possession_efficiency(data)
+            self.store_metrics(calculated_data, "possession_efficiency")
+        logger.info("Finished processing possession_efficiency.")
+
+        logger.info("Fetching data for team_avg_successful_dribbles...")
+        data = self.fetch_team_avg_successful_dribbles()
+        if data is not None and not data.empty:
+            logger.info("Calculating team average successful dribbles...")
+            calculated_data = self.calculate_team_avg_successful_dribbles(data)
+            self.store_metrics(calculated_data, "team_avg_successful_dribbles")
+        logger.info("Finished processing team_avg_successful_dribbles.")
+
+        logger.info("Fetching data for team_difficulty_index...")
+        data = self.fetch_team_difficulty_index()
+        if data is not None and not data.empty:
+            logger.info("Calculating team difficulty index...")
+            calculated_data = self.calculate_team_difficulty_index(data)
+            self.store_metrics(calculated_data, "team_difficulty_index")
+        logger.info("Finished processing team_difficulty_index.")
+
     def fetch_avg_goals_conceded(self):
         """Retrieve raw data needed to compute avg_goals_conceded."""
         logger.info("Fetching raw data for avg_goals_conceded...")
@@ -540,6 +588,593 @@ class TeamMetrics:
         logger.info("Finished calculating team_offensive_efficiency.")
         return final_data[["team_id", "league_id", "team_offensive_efficiency", "normalized_team_offensive_efficiency"]]
 
+    def fetch_team_avg_progressive_passes(self):
+        """Retrieve raw data needed to compute team_avg_progressive_passes, including teams with 0 passes."""
+        logger.info("Fetching raw data for team_avg_progressive_passes...")
+        query = """
+             WITH team_progressive_passes AS (
+                 SELECT p.team_id, s.match_id, SUM(ss.progressive_passes) AS total_progressive_passes
+                 FROM stats_summary ss
+                 JOIN stats s ON ss.stats_id = s.stats_id
+                 JOIN players p ON s.player_id = p.player_id
+                 GROUP BY p.team_id, s.match_id
+             )
+             SELECT t.team_id, t.league_id,
+                    COALESCE(SUM(tp.total_progressive_passes), 0) AS total_progressive_passes,
+                    COUNT(DISTINCT m.match_id) AS matches_played
+             FROM teams t
+             LEFT JOIN matches m ON m.home_team_id = t.team_id OR m.away_team_id = t.team_id
+             LEFT JOIN team_progressive_passes tp ON t.team_id = tp.team_id AND m.match_id = tp.match_id
+             GROUP BY t.team_id, t.league_id
+         """
+        with get_db_cursor() as (cursor, _):
+            try:
+                cursor.execute(query)
+                result = cursor.fetchall()
+                if result:
+                    data = pd.DataFrame(result,
+                                        columns=["team_id", "league_id", "total_progressive_passes", "matches_played"])
+                    logger.info(f"Fetched {len(data)} records for team_avg_progressive_passes.")
+                    return data
+                else:
+                    logger.warning("No data fetched for team_avg_progressive_passes.")
+                    return pd.DataFrame(columns=["team_id", "league_id", "total_progressive_passes", "matches_played"])
+            except Exception as e:
+                logger.error(f"Error retrieving team_avg_progressive_passes data: {e}")
+                raise
+
+    def calculate_team_avg_progressive_passes(self, data):
+        """Compute team_avg_progressive_passes metric and normalize values using min-max scaling with epsilon."""
+        logger.info("Calculating team_avg_progressive_passes...")
+
+        teams_with_passes = data[data["total_progressive_passes"] > 0].copy()
+        teams_without_passes = data[data["total_progressive_passes"] == 0].copy()
+
+        teams_with_passes["team_avg_progressive_passes"] = teams_with_passes["total_progressive_passes"].astype(float) / \
+                                                           teams_with_passes["matches_played"].astype(float)
+
+        logger.info("Logging progressive passes calculations...")
+        teams_with_passes.apply(
+            lambda row: logger.info(
+                f"Team ID -> {row['team_id']}: {row['total_progressive_passes']} / {row['matches_played']} = {row['team_avg_progressive_passes']}"
+            ),
+            axis=1
+        )
+
+        min_val = float(teams_with_passes["team_avg_progressive_passes"].min())
+        max_val = float(teams_with_passes["team_avg_progressive_passes"].max())
+
+        # Encontrar los índices de los equipos con el máximo y mínimo
+        max_team_idx = teams_with_passes["team_avg_progressive_passes"].idxmax()
+        min_team_idx = teams_with_passes["team_avg_progressive_passes"].idxmin()
+
+        # Obtener los team_id correspondientes
+        max_team_id = teams_with_passes.loc[max_team_idx, "team_id"]
+        min_team_id = teams_with_passes.loc[min_team_idx, "team_id"]
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Maximum team_avg_progressive_passes: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Minimum team_avg_progressive_passes: {min_val}, Team ID: {min_team_id}")
+
+        if min_val < 0:
+            teams_with_passes["team_avg_progressive_passes"] += abs(min_val)
+            max_val += abs(min_val)
+            min_val = 0.0
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Post absolute value maximum team_avg_progressive_passes: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Post absolute value minimum team_avg_progressive_passes: {min_val}, Team ID: {min_team_id}")
+
+        def normalize(value, min_val, max_val):
+            if max_val > min_val:
+                epsilon = 0.1  # Evitar valores extremos de 0 y 1
+                normalized_value = (float(value) - min_val) / (max_val - min_val)
+                return epsilon + (1 - 2 * epsilon) * normalized_value
+            else:
+                return 0.5
+
+        teams_with_passes["normalized_team_avg_progressive_passes"] = teams_with_passes[
+            "team_avg_progressive_passes"].apply(
+            lambda x: normalize(x, min_val, max_val)
+        )
+
+        teams_without_passes["team_avg_progressive_passes"] = None
+        teams_without_passes["normalized_team_avg_progressive_passes"] = None
+
+        # Eliminar columnas completamente nulas de teams_without_passes
+        teams_without_passes = teams_without_passes.dropna(axis=1, how="all")
+
+        final_data = pd.concat([teams_with_passes, teams_without_passes], ignore_index=True)
+
+        logger.info("Finished calculating team_avg_progressive_passes.")
+        return final_data[
+            ["team_id", "league_id", "team_avg_progressive_passes", "normalized_team_avg_progressive_passes"]]
+
+    def fetch_team_defensive_activity(self):
+        """Retrieve raw data needed to compute team_defensive_activity."""
+        logger.info("Fetching raw data for team_defensive_activity...")
+        query = """
+        WITH team_defensive_actions AS (
+            SELECT p.team_id, s.match_id, 
+                   SUM(sd.tackles + sd.blocks + sd.interceptions + sd.clearances + sd.challenges) AS total_defensive_actions
+            FROM stats_defensive_actions sd
+            JOIN stats s ON sd.stats_id = s.stats_id
+            JOIN players p ON s.player_id = p.player_id
+            GROUP BY p.team_id, s.match_id
+        )
+        SELECT t.team_id, t.league_id,
+               COALESCE(SUM(tda.total_defensive_actions), 0) AS total_defensive_actions,
+               COUNT(DISTINCT m.match_id) AS matches_played
+        FROM teams t
+        LEFT JOIN matches m ON m.home_team_id = t.team_id OR m.away_team_id = t.team_id
+        LEFT JOIN team_defensive_actions tda ON t.team_id = tda.team_id AND m.match_id = tda.match_id
+        GROUP BY t.team_id, t.league_id
+        """
+        with get_db_cursor() as (cursor, _):
+            try:
+                cursor.execute(query)
+                result = cursor.fetchall()
+                if result:
+                    data = pd.DataFrame(result,
+                                        columns=["team_id", "league_id", "total_defensive_actions", "matches_played"])
+                    logger.info(f"Fetched {len(data)} records for team_defensive_activity.")
+                    return data
+                else:
+                    logger.warning("No data fetched for team_defensive_activity.")
+                    return pd.DataFrame(columns=["team_id", "league_id", "total_defensive_actions", "matches_played"])
+            except Exception as e:
+                logger.error(f"Error retrieving team_defensive_activity data: {e}")
+                raise
+
+    def calculate_team_defensive_activity(self, data):
+        """Compute team_defensive_activity metric and normalize values using min-max scaling with epsilon."""
+        logger.info("Calculating team_defensive_activity...")
+
+        teams_with_actions = data[data["total_defensive_actions"] > 0].copy()
+        teams_without_actions = data[data["total_defensive_actions"] == 0].copy()
+
+        teams_with_actions["team_defensive_activity"] = teams_with_actions["total_defensive_actions"].astype(float) / \
+                                                        teams_with_actions["matches_played"].astype(float)
+
+        logger.info("Logging defensive activity calculations...")
+        teams_with_actions.apply(
+            lambda row: logger.info(
+                f"Team ID -> {row['team_id']}: {row['total_defensive_actions']} / {row['matches_played']} = {row['team_defensive_activity']}"
+            ),
+            axis=1
+        )
+
+        min_val = float(teams_with_actions["team_defensive_activity"].min())
+        max_val = float(teams_with_actions["team_defensive_activity"].max())
+
+        # Encontrar los índices de los equipos con el máximo y mínimo
+        max_team_idx = teams_with_actions["team_defensive_activity"].idxmax()
+        min_team_idx = teams_with_actions["team_defensive_activity"].idxmin()
+
+        # Obtener los team_id correspondientes
+        max_team_id = teams_with_actions.loc[max_team_idx, "team_id"]
+        min_team_id = teams_with_actions.loc[min_team_idx, "team_id"]
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Maximum team_defensive_activity: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Minimum team_defensive_activity: {min_val}, Team ID: {min_team_id}")
+
+        if min_val < 0:
+            teams_with_actions["team_defensive_activity"] += abs(min_val)
+            max_val += abs(min_val)
+            min_val = 0.0
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Post absolute value maximum team_defensive_activity: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Post absolute value minimum team_defensive_activity: {min_val}, Team ID: {min_team_id}")
+
+        def normalize(value, min_val, max_val):
+            if max_val > min_val:
+                epsilon = 0.1  # Evitar valores extremos de 0 y 1
+                normalized_value = (float(value) - min_val) / (max_val - min_val)
+                return epsilon + (1 - 2 * epsilon) * normalized_value
+            else:
+                return 0.5
+
+        teams_with_actions["normalized_team_defensive_activity"] = teams_with_actions["team_defensive_activity"].apply(
+            lambda x: normalize(x, min_val, max_val)
+        )
+
+        teams_without_actions["team_defensive_activity"] = None
+        teams_without_actions["normalized_team_defensive_activity"] = None
+
+        # Eliminar columnas completamente nulas de teams_without_passes
+        teams_without_actions = teams_without_actions.dropna(axis=1, how="all")
+
+        final_data = pd.concat([teams_with_actions, teams_without_actions], ignore_index=True)
+
+        logger.info("Finished calculating team_defensive_activity.")
+        return final_data[["team_id", "league_id", "team_defensive_activity", "normalized_team_defensive_activity"]]
+
+    def fetch_team_effective_shot_ratio(self):
+        """Retrieve raw data needed to compute team_effective_shot_ratio."""
+        logger.info("Fetching raw data for team_effective_shot_ratio...")
+        query = """
+        WITH team_shots AS (
+            SELECT p.team_id, s.match_id, SUM(ss.shots_on_target) AS total_shots_on_target
+            FROM stats_summary ss
+            JOIN stats s ON ss.stats_id = s.stats_id
+            JOIN players p ON s.player_id = p.player_id
+            GROUP BY p.team_id, s.match_id
+        )
+        SELECT t.team_id, t.league_id,
+               SUM(CASE WHEN m.home_team_id = t.team_id THEN m.home_score ELSE 0 END +
+                   CASE WHEN m.away_team_id = t.team_id THEN m.away_score ELSE 0 END) AS goals_scored,
+               COALESCE(SUM(ts.total_shots_on_target), 0) AS total_shots_on_target,
+               COUNT(DISTINCT m.match_id) AS matches_played
+        FROM teams t
+        LEFT JOIN matches m ON m.home_team_id = t.team_id OR m.away_team_id = t.team_id
+        LEFT JOIN team_shots ts ON t.team_id = ts.team_id AND m.match_id = ts.match_id
+        GROUP BY t.team_id, t.league_id
+        """
+        with get_db_cursor() as (cursor, _):
+            try:
+                cursor.execute(query)
+                result = cursor.fetchall()
+                if result:
+                    data = pd.DataFrame(result, columns=["team_id", "league_id", "goals_scored", "total_shots_on_target", "matches_played"])
+                    logger.info(f"Fetched {len(data)} records for team_effective_shot_ratio.")
+                    return data
+                else:
+                    logger.warning("No data fetched for team_effective_shot_ratio.")
+                    return pd.DataFrame(columns=["team_id", "league_id", "goals_scored", "total_shots_on_target", "matches_played"])
+            except Exception as e:
+                logger.error(f"Error retrieving team_effective_shot_ratio data: {e}")
+                raise
+
+    def calculate_team_effective_shot_ratio(self, data):
+        """Compute team_effective_shot_ratio metric and normalize values using min-max scaling with epsilon."""
+        logger.info("Calculating team_effective_shot_ratio...")
+
+        teams_with_shots = data[data["total_shots_on_target"] > 0].copy()
+        teams_without_shots = data[data["total_shots_on_target"] == 0].copy()
+
+        teams_with_shots["team_effective_shot_ratio"] = teams_with_shots["goals_scored"].astype(float) / \
+                                                        teams_with_shots["total_shots_on_target"].astype(float)
+
+        logger.info("Logging effective shot ratio calculations...")
+        teams_with_shots.apply(
+            lambda row: logger.info(
+                f"Team ID -> {row['team_id']}: {row['goals_scored']} / {row['total_shots_on_target']} = {row['team_effective_shot_ratio']}"
+            ),
+            axis=1
+        )
+
+        min_val = float(teams_with_shots["team_effective_shot_ratio"].min())
+        max_val = float(teams_with_shots["team_effective_shot_ratio"].max())
+
+        # Encontrar los índices de los equipos con el máximo y mínimo
+        max_team_idx = teams_with_shots["team_effective_shot_ratio"].idxmax()
+        min_team_idx = teams_with_shots["team_effective_shot_ratio"].idxmin()
+
+        # Obtener los team_id correspondientes
+        max_team_id = teams_with_shots.loc[max_team_idx, "team_id"]
+        min_team_id = teams_with_shots.loc[min_team_idx, "team_id"]
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Maximum team_effective_shot_ratio: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Minimum team_effective_shot_ratio: {min_val}, Team ID: {min_team_id}")
+
+        if min_val < 0:
+            teams_with_shots["team_effective_shot_ratio"] += abs(min_val)
+            max_val += abs(min_val)
+            min_val = 0.0
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Post absolute value maximum team_effective_shot_ratio: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Post absolute value minimum team_effective_shot_ratio: {min_val}, Team ID: {min_team_id}")
+
+        def normalize(value, min_val, max_val):
+            if max_val > min_val:
+                epsilon = 0.1  # Evitar valores extremos de 0 y 1
+                normalized_value = (float(value) - min_val) / (max_val - min_val)
+                return epsilon + (1 - 2 * epsilon) * normalized_value
+            else:
+                return 0.5
+
+        teams_with_shots["normalized_team_effective_shot_ratio"] = teams_with_shots[
+            "team_effective_shot_ratio"].apply(
+            lambda x: normalize(x, min_val, max_val)
+        )
+
+        teams_without_shots["team_effective_shot_ratio"] = None
+        teams_without_shots["normalized_team_effective_shot_ratio"] = None
+
+        # Eliminar columnas completamente nulas de teams_without_passes
+        teams_without_shots = teams_without_shots.dropna(axis=1, how="all")
+
+        final_data = pd.concat([teams_with_shots, teams_without_shots], ignore_index=True)
+
+        logger.info("Finished calculating team_effective_shot_ratio.")
+        return final_data[
+            ["team_id", "league_id", "team_effective_shot_ratio", "normalized_team_effective_shot_ratio"]]
+
+    def fetch_possession_efficiency(self):
+        """Retrieve raw data needed to compute possession_efficiency."""
+        logger.info("Fetching raw data for possession_efficiency...")
+        query = """
+           SELECT t.team_id, t.league_id,
+                  SUM(CASE WHEN m.home_team_id = t.team_id THEN m.home_score ELSE 0 END +
+                      CASE WHEN m.away_team_id = t.team_id THEN m.away_score ELSE 0 END) AS goals_scored,
+                  tm.metric_value AS team_avg_possession
+           FROM teams t
+           LEFT JOIN matches m ON m.home_team_id = t.team_id OR m.away_team_id = t.team_id
+           LEFT JOIN team_metrics tm ON t.team_id = tm.team_id AND tm.metric_name = 'team_avg_possession'
+           GROUP BY t.team_id, t.league_id, tm.metric_value
+           """
+        with get_db_cursor() as (cursor, _):
+            try:
+                cursor.execute(query)
+                result = cursor.fetchall()
+                if result:
+                    data = pd.DataFrame(result, columns=["team_id", "league_id", "goals_scored", "team_avg_possession"])
+                    logger.info(f"Fetched {len(data)} records for possession_efficiency.")
+                    return data
+                else:
+                    logger.warning("No data fetched for possession_efficiency.")
+                    return pd.DataFrame(columns=["team_id", "league_id", "goals_scored", "team_avg_possession"])
+            except Exception as e:
+                logger.error(f"Error retrieving possession_efficiency data: {e}")
+                raise
+
+    def calculate_possession_efficiency(self, data):
+        """Compute possession_efficiency metric and normalize values using min-max scaling with epsilon."""
+        logger.info("Calculating possession_efficiency...")
+
+        teams_with_possession = data[data["team_avg_possession"].notnull()].copy()
+        teams_without_possession = data[data["team_avg_possession"].isnull()].copy()
+
+        # 0.1 extra for reducing how low values affect
+        teams_with_possession["possession_efficiency"] = teams_with_possession["goals_scored"].astype(float) / (teams_with_possession["team_avg_possession"].astype(float) + 0.1)
+
+        logger.info("Logging possession efficiency calculations...")
+        teams_with_possession.apply(
+            lambda row: logger.info(
+                f"Team ID -> {row['team_id']}: {row['goals_scored']} / {row['team_avg_possession'] + 0.1} = {row['possession_efficiency']}"
+            ),
+            axis=1
+        )
+
+        min_val = float(teams_with_possession["possession_efficiency"].min())
+        max_val = float(teams_with_possession["possession_efficiency"].max())
+
+        # Encontrar los índices de los equipos con el máximo y mínimo
+        max_team_idx = teams_with_possession["possession_efficiency"].idxmax()
+        min_team_idx = teams_with_possession["possession_efficiency"].idxmin()
+
+        # Obtener los team_id correspondientes
+        max_team_id = teams_with_possession.loc[max_team_idx, "team_id"]
+        min_team_id = teams_with_possession.loc[min_team_idx, "team_id"]
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Maximum possession_efficiency: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Minimum possession_efficiency: {min_val}, Team ID: {min_team_id}")
+
+        if min_val < 0:
+            teams_with_possession["possession_efficiency"] += abs(min_val)
+            max_val += abs(min_val)
+            min_val = 0.0
+
+            # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Post absolute value maximum possession_efficiency: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Post absolute value minimum possession_efficiency: {min_val}, Team ID: {min_team_id}")
+
+        def normalize(value, min_val, max_val):
+            if max_val > min_val:
+                epsilon = 0.1  # Evitar valores extremos de 0 y 1
+                normalized_value = (float(value) - min_val) / (max_val - min_val)
+                return epsilon + (1 - 2 * epsilon) * normalized_value
+            else:
+                return 0.5
+
+        teams_with_possession["normalized_possession_efficiency"] = teams_with_possession["possession_efficiency"].apply(
+            lambda x: normalize(x, min_val, max_val)
+        )
+
+        teams_without_possession["possession_efficiency"] = None
+        teams_without_possession["normalized_possession_efficiency"] = None
+
+        # Eliminar columnas completamente nulas de teams_without_passes
+        teams_without_possession = teams_without_possession.dropna(axis=1, how="all")
+
+        final_data = pd.concat([teams_with_possession, teams_without_possession], ignore_index=True)
+
+        logger.info("Finished calculating possession_efficiency.")
+        return final_data[["team_id", "league_id", "possession_efficiency", "normalized_possession_efficiency"]]
+
+    def fetch_team_avg_successful_dribbles(self):
+        """Retrieve raw data needed to compute team_avg_successful_dribbles."""
+        logger.info("Fetching raw data for team_avg_successful_dribbles...")
+        query = """
+          WITH team_dribbles AS (
+              SELECT p.team_id, s.match_id, SUM(sp.take_ons_successful) AS total_successful_dribbles
+              FROM stats_possession sp
+              JOIN stats s ON sp.stats_id = s.stats_id
+              JOIN players p ON s.player_id = p.player_id
+              GROUP BY p.team_id, s.match_id
+          )
+          SELECT t.team_id, t.league_id,
+                 COALESCE(SUM(td.total_successful_dribbles), 0) AS total_successful_dribbles,
+                 COUNT(DISTINCT m.match_id) AS matches_played
+          FROM teams t
+          LEFT JOIN matches m ON m.home_team_id = t.team_id OR m.away_team_id = t.team_id
+          LEFT JOIN team_dribbles td ON t.team_id = td.team_id AND m.match_id = td.match_id
+          GROUP BY t.team_id, t.league_id
+          """
+        with get_db_cursor() as (cursor, _):
+            try:
+                cursor.execute(query)
+                result = cursor.fetchall()
+                if result:
+                    data = pd.DataFrame(result,
+                                        columns=["team_id", "league_id", "total_successful_dribbles", "matches_played"])
+                    logger.info(f"Fetched {len(data)} records for team_avg_successful_dribbles.")
+                    return data
+                else:
+                    logger.warning("No data fetched for team_avg_successful_dribbles.")
+                    return pd.DataFrame(columns=["team_id", "league_id", "total_successful_dribbles", "matches_played"])
+            except Exception as e:
+                logger.error(f"Error retrieving team_avg_successful_dribbles data: {e}")
+                raise
+
+    def calculate_team_avg_successful_dribbles(self, data):
+        """Compute team_avg_successful_dribbles metric and normalize values using min-max scaling with epsilon."""
+        logger.info("Calculating team_avg_successful_dribbles...")
+
+        teams_with_dribbles = data[data["total_successful_dribbles"] > 0].copy()
+        teams_without_dribbles = data[data["total_successful_dribbles"] == 0].copy()
+
+        teams_with_dribbles["team_avg_successful_dribbles"] = teams_with_dribbles["total_successful_dribbles"].astype(float) / teams_with_dribbles["matches_played"].astype(float)
+
+        logger.info("Logging successful dribbles calculations...")
+        teams_with_dribbles.apply(
+            lambda row: logger.info(
+                f"Team ID -> {row['team_id']}: {row['total_successful_dribbles']} / {row['matches_played']} = {row['team_avg_successful_dribbles']}"
+            ),
+            axis=1
+        )
+
+        min_val = float(teams_with_dribbles["team_avg_successful_dribbles"].min())
+        max_val = float(teams_with_dribbles["team_avg_successful_dribbles"].max())
+
+        # Encontrar los índices de los equipos con el máximo y mínimo
+        max_team_idx = teams_with_dribbles["team_avg_successful_dribbles"].idxmax()
+        min_team_idx = teams_with_dribbles["team_avg_successful_dribbles"].idxmin()
+
+        # Obtener los team_id correspondientes
+        max_team_id = teams_with_dribbles.loc[max_team_idx, "team_id"]
+        min_team_id = teams_with_dribbles.loc[min_team_idx, "team_id"]
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Maximum team_avg_successful_dribbles: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Minimum team_avg_successful_dribbles: {min_val}, Team ID: {min_team_id}")
+
+        if min_val < 0:
+            teams_with_dribbles["possession_efficiency"] += abs(min_val)
+            max_val += abs(min_val)
+            min_val = 0.0
+
+        logger.info(f"Post absolute value maximum team_avg_successful_dribbles: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Post absolute value minimum team_avg_successful_dribbles: {min_val}, Team ID: {min_team_id}")
+
+        def normalize(value, min_val, max_val):
+            if max_val > min_val:
+                epsilon = 0.1  # Evitar valores extremos de 0 y 1
+                normalized_value = (float(value) - min_val) / (max_val - min_val)
+                return epsilon + (1 - 2 * epsilon) * normalized_value
+            else:
+                return 0.5
+
+        teams_with_dribbles["normalized_team_avg_successful_dribbles"] = teams_with_dribbles["team_avg_successful_dribbles"].apply(
+            lambda x: normalize(x, min_val, max_val)
+        )
+
+        teams_without_dribbles["team_avg_successful_dribbles"] = None
+        teams_without_dribbles["normalized_team_avg_successful_dribbles"] = None
+
+        # Eliminar columnas completamente nulas de teams_without_passes
+        teams_without_dribbles = teams_without_dribbles.dropna(axis=1, how="all")
+
+        final_data = pd.concat([teams_with_dribbles, teams_without_dribbles], ignore_index=True)
+
+        logger.info("Finished calculating team_avg_successful_dribbles.")
+        return final_data[["team_id", "league_id", "team_avg_successful_dribbles", "normalized_team_avg_successful_dribbles"]]
+
+    def fetch_team_difficulty_index(self):
+        """Retrieve raw data needed to compute team_difficulty_index."""
+        logger.info("Fetching raw data for team_difficulty_index...")
+        query = """
+        SELECT t.team_id, t.league_id, 
+               tm_off.metric_value AS team_offensive_efficiency,
+               tm_def.metric_value AS avg_goals_conceded
+        FROM teams t
+        LEFT JOIN team_metrics tm_off ON t.team_id = tm_off.team_id AND tm_off.metric_name = 'team_offensive_efficiency'
+        LEFT JOIN team_metrics tm_def ON t.team_id = tm_def.team_id AND tm_def.metric_name = 'avg_goals_conceded'
+        """
+        with get_db_cursor() as (cursor, _):
+            try:
+                cursor.execute(query)
+                result = cursor.fetchall()
+                if result:
+                    data = pd.DataFrame(result, columns=["team_id", "league_id", "team_offensive_efficiency", "avg_goals_conceded"])
+                    logger.info(f"Fetched {len(data)} records for team_difficulty_index.")
+                    return data
+                else:
+                    logger.warning("No data fetched for team_difficulty_index.")
+                    return pd.DataFrame(columns=["team_id", "league_id", "team_offensive_efficiency", "avg_goals_conceded"])
+            except Exception as e:
+                logger.error(f"Error retrieving team_difficulty_index data: {e}")
+                raise
+
+    def calculate_team_difficulty_index(self, data):
+        """Compute team_difficulty_index metric and normalize values using min-max scaling with epsilon."""
+        logger.info("Calculating team_difficulty_index...")
+
+        teams_with_data = data.dropna().copy()
+        teams_without_data = data[data.isna().any(axis=1)].copy()
+
+        teams_with_data["team_difficulty_index"] = teams_with_data["team_offensive_efficiency"].astype(float) + (
+                    1 - teams_with_data["avg_goals_conceded"].astype(float))
+
+        logger.info("Logging difficulty index calculations...")
+        teams_with_data.apply(
+            lambda row: logger.info(
+                f"Team ID -> {row['team_id']}: {row['team_offensive_efficiency']} + (1 - {row['avg_goals_conceded']}) = {row['team_difficulty_index']}"
+            ),
+            axis=1
+        )
+
+        min_val = float(teams_with_data["team_difficulty_index"].min())
+        max_val = float(teams_with_data["team_difficulty_index"].max())
+
+        # Encontrar los índices de los equipos con el máximo y mínimo
+        max_team_idx = teams_with_data["team_difficulty_index"].idxmax()
+        min_team_idx = teams_with_data["team_difficulty_index"].idxmin()
+
+        # Obtener los team_id correspondientes
+        max_team_id = teams_with_data.loc[max_team_idx, "team_id"]
+        min_team_id = teams_with_data.loc[min_team_idx, "team_id"]
+
+        # Log para mostrar el máximo, mínimo y sus team_id
+        logger.info(f"Maximum team_difficulty_index: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Minimum team_difficulty_index: {min_val}, Team ID: {min_team_id}")
+
+        if min_val < 0:
+            teams_with_data["team_difficulty_index"] += abs(min_val)
+            max_val += abs(min_val)
+            min_val = 0.0
+
+        logger.info(f"Post absolute value maximum team_difficulty_index: {max_val}, Team ID: {max_team_id}")
+        logger.info(f"Post absolute value minimum team_difficulty_index: {min_val}, Team ID: {min_team_id}")
+
+        def normalize(value, min_val, max_val):
+            if max_val > min_val:
+                epsilon = 0.1  # Evitar valores extremos de 0 y 1
+                normalized_value = (float(value) - min_val) / (max_val - min_val)
+                return epsilon + (1 - 2 * epsilon) * normalized_value
+            else:
+                return 0.5
+
+        teams_with_data["normalized_team_difficulty_index"] = teams_with_data["team_difficulty_index"].apply(
+            lambda x: normalize(x, min_val, max_val)
+        )
+
+        teams_without_data["team_difficulty_index"] = None
+        teams_without_data["normalized_team_difficulty_index"] = None
+
+        # Eliminar columnas completamente nulas de teams_without_passes
+        teams_without_data = teams_without_data.dropna(axis=1, how="all")
+
+        final_data = pd.concat([teams_with_data, teams_without_data], ignore_index=True)
+
+        logger.info("Finished calculating team_difficulty_index.")
+        return final_data[["team_id", "league_id", "team_difficulty_index", "normalized_team_difficulty_index"]]
+
     def store_metrics(self, data, metric_name):
         """Store computed metrics in the database, ensuring updates for existing records."""
         if data.empty:
@@ -577,7 +1212,6 @@ class TeamMetrics:
         except Exception as e:
             logger.error(f"Critical error storing {metric_name} metrics: {e}")
             raise
-
 
 if __name__ == "__main__":
     logger.info("Starting TeamMetrics execution.")
