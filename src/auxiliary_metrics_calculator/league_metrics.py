@@ -1,7 +1,7 @@
 import pandas as pd
 
 from auxiliary_metrics_calculator.database_connection import logger
-from data_extraction.utils import setup_logger
+from auxiliary_metrics_calculator.utils.log_config import setup_logger
 
 # Configure logger for league metrics
 logger = setup_logger('league_metrics', 'league_metrics.log')

@@ -1,7 +1,7 @@
 import pandas as pd
 
 from auxiliary_metrics_calculator.database_connection import logger, get_db_cursor
-from data_extraction.utils import setup_logger
+from auxiliary_metrics_calculator.utils.log_config import setup_logger
 
 # Configure logger for team metric calculator
 logger = setup_logger('team_metrics_storage', 'team_metrics_storage.log')

@@ -1,13 +1,15 @@
 from decimal import Decimal
 import pandas as pd
 from auxiliary_metrics_calculator.database_connection import logger
-from data_extraction.utils import setup_logger
+from auxiliary_metrics_calculator.utils.log_config import setup_logger
 
 # Configure logger for team metrics calculation
-logger = setup_logger('team_metrics_calculator', 'team_metrics_calculator.log')
+setup_logger('team_metrics_calculator', 'team_metrics_calculator.log')
 
 def normalize(value, min_val, max_val, epsilon=0.1):
     """Normalize a value using min-max scaling with a margin (epsilon)."""
+    if value is None or pd.isnull(value):
+        return None
     if max_val > min_val:
         normalized_value = (float(value) - min_val) / (max_val - min_val)
         return epsilon + (1 - 2 * epsilon) * normalized_value
