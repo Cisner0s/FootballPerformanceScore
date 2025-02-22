@@ -261,28 +261,28 @@ class TeamMetrics:
         return data[["team_id", "league_id", "normalized_team_avg_assists"]]
 
     def fetch_team_avg_possession(self):
-        """Retrieve raw data needed to compute team_avg_possession."""
+        """Retrieve raw data needed to compute team_avg_possession, including teams with 0 data."""
         logger.info("Fetching raw data for team_avg_possession...")
         query = """
-        WITH match_team_possession AS (
-            SELECT p.team_id, m.match_id, 
-                   (SUM(sp.touches) * 100.0) / (SELECT SUM(sp2.touches) 
-                                                 FROM stats_possession sp2 
-                                                 JOIN stats s2 ON sp2.stats_id = s2.stats_id 
-                                                 JOIN players p2 ON s2.player_id = p2.player_id 
-                                                 WHERE s2.match_id = m.match_id) AS possession_percentage
-            FROM stats_possession sp
-            JOIN stats s ON sp.stats_id = s.stats_id
-            JOIN players p ON s.player_id = p.player_id
-            JOIN matches m ON s.match_id = m.match_id
-            GROUP BY p.team_id, m.match_id
-        )
-        SELECT t.team_id, t.league_id,
-               AVG(mt.possession_percentage) AS avg_possession
-        FROM match_team_possession mt
-        JOIN teams t ON mt.team_id = t.team_id
-        GROUP BY t.team_id, t.league_id
-        """
+          WITH match_team_possession AS (
+              SELECT p.team_id, m.match_id, 
+                     (SUM(sp.touches) * 100.0) / (SELECT SUM(sp2.touches) 
+                                                   FROM stats_possession sp2 
+                                                   JOIN stats s2 ON sp2.stats_id = s2.stats_id 
+                                                   JOIN players p2 ON s2.player_id = p2.player_id 
+                                                   WHERE s2.match_id = m.match_id) AS possession_percentage
+              FROM stats_possession sp
+              JOIN stats s ON sp.stats_id = s.stats_id
+              JOIN players p ON s.player_id = p.player_id
+              JOIN matches m ON s.match_id = m.match_id
+              GROUP BY p.team_id, m.match_id
+          )
+          SELECT t.team_id, t.league_id,
+                 AVG(mt.possession_percentage) AS avg_possession
+          FROM teams t
+          LEFT JOIN match_team_possession mt ON mt.team_id = t.team_id
+          GROUP BY t.team_id, t.league_id
+          """
         with get_db_cursor() as (cursor, _):
             try:
                 cursor.execute(query)
@@ -298,16 +298,19 @@ class TeamMetrics:
                 logger.error(f"Error retrieving team_avg_possession data: {e}")
                 raise
 
+
     def calculate_team_avg_possession(self, data):
-        """Compute team_avg_possession metric and normalize values using min-max scaling."""
+        """Compute team_avg_possession metric and normalize values using min-max scaling with epsilon."""
         logger.info("Calculating team_avg_possession...")
 
-        # Convertir avg_possession a float si es decimal.Decimal
-        data["avg_possession"] = data["avg_possession"].apply(lambda x: float(x) if isinstance(x, Decimal) else x)
+        teams_with_possession = data.dropna().copy()
+        teams_without_possession = data[data.isna().any(axis=1)].copy()
 
-        # Calcular mínimos y máximos una sola vez
-        min_val = float(data["avg_possession"].min())
-        max_val = float(data["avg_possession"].max())
+        teams_with_possession["avg_possession"] = teams_with_possession["avg_possession"].apply(
+            lambda x: float(x) if isinstance(x, Decimal) else x)
+
+        min_val = float(teams_with_possession["avg_possession"].min())
+        max_val = float(teams_with_possession["avg_possession"].max())
 
         # Encontrar los índices de los equipos con el máximo y mínimo
         max_team_idx = data["avg_possession"].idxmax()
@@ -321,23 +324,27 @@ class TeamMetrics:
         logger.info(f"Maximum avg_possession: {max_val}, Team ID: {max_team_id}")
         logger.info(f"Minimum avg_possession: {min_val}, Team ID: {min_team_id}")
 
-        # Función de normalización min-max
         def normalize(avg_possession, min_val, max_val):
             if max_val > min_val:
                 epsilon = 0.1  # Margen para evitar 0 y 1
                 normalized_value = (avg_possession - min_val) / (max_val - min_val)
-                adjusted_value = epsilon + (1 - 2 * epsilon) * normalized_value  # Rango [epsilon, 1-epsilon]
-                return adjusted_value
+                return epsilon + (1 - 2 * epsilon) * normalized_value
             else:
-                return 0.5  # Valor neutro si no hay suficientes datos
+                return 0.5
 
-        # Aplicar la normalización usando los valores precalculados
-        data["normalized_team_avg_possession"] = data["avg_possession"].apply(
+        teams_with_possession["normalized_team_avg_possession"] = teams_with_possession["avg_possession"].apply(
             lambda x: normalize(x, min_val, max_val)
         )
 
+        teams_without_possession["avg_possession"] = None
+        teams_without_possession["normalized_team_avg_possession"] = None
+
+        teams_without_possession = teams_without_possession.dropna(axis=1, how="all")
+
+        final_data = pd.concat([teams_with_possession, teams_without_possession], ignore_index=True)
+
         logger.info("Finished calculating team_avg_possession.")
-        return data[["team_id", "league_id", "normalized_team_avg_possession"]]
+        return final_data[["team_id", "league_id", "avg_possession", "normalized_team_avg_possession"]]
 
     def fetch_avg_shots_conceded(self):
         """Retrieve raw data needed to compute avg_shots_conceded."""
