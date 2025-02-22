@@ -4,7 +4,7 @@ from auxiliary_metrics_calculator.database_connection import logger
 from auxiliary_metrics_calculator.utils.log_config import setup_logger
 
 # Configure logger for team metrics calculation
-setup_logger('team_metrics_calculator', 'team_metrics_calculator.log')
+logger = setup_logger('team_metrics_calculator', 'team_metrics_calculator.log')
 
 def normalize(value, min_val, max_val, epsilon=0.1):
     """Normalize a value using min-max scaling with a margin (epsilon)."""
