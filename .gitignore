@@ -18,5 +18,6 @@ __pycache__/
 *.log
 src/data_extraction/logs/
 src/match_management/app/logs/
+src/auxiliary_metrics_calculator/logs
 
 
