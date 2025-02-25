@@ -184,3 +184,122 @@ def fetch_combined_dependency():
         except Exception as e:
             logger.error(f"Error retrieving combined_dependency data: {e}")
             raise
+
+
+def fetch_saving_performance():
+    """Retrieve raw data needed to compute saving_performance."""
+    logger.info("Fetching raw data for saving_performance...")
+    query = """
+       SELECT gk.player_id, gk.match_id, 
+              gk.gk_goals_against AS goals_against, 
+              gk.gk_psxg AS psxG,
+              gk.gk_shots_on_target_against AS shots_on_target_against
+       FROM goalkeeper_stats gk
+       """
+    with get_db_cursor() as (cursor, _):
+        try:
+            cursor.execute(query)
+            result = cursor.fetchall()
+            if result:
+                data = pd.DataFrame(result, columns=[
+                    "player_id", "match_id", "goals_against", "psxG", "shots_on_target_against"])
+                logger.info(f"Fetched {len(data)} records for saving_performance.")
+                return data
+            else:
+                logger.warning("No data fetched for saving_performance.")
+                return pd.DataFrame(columns=[
+                    "player_id", "match_id", "goals_against", "psxG", "shots_on_target_against"])
+        except Exception as e:
+            logger.error(f"Error retrieving saving_performance data: {e}")
+            raise
+
+def fetch_aerial_dominance():
+    """Retrieve raw data needed to compute aerial_dominance."""
+    logger.info("Fetching raw data for aerial_dominance...")
+    query = """
+    SELECT s.player_id, s.match_id, 
+           sm.aerials_won AS aerial_duels_won,
+           (sm.aerials_won + sm.aerials_lost) AS aerial_duels_contested
+    FROM stats_miscellaneous sm
+    JOIN stats s ON sm.stats_id = s.stats_id
+    """
+    with get_db_cursor() as (cursor, _):
+        try:
+            cursor.execute(query)
+            result = cursor.fetchall()
+            if result:
+                data = pd.DataFrame(result, columns=[
+                    "player_id", "match_id", "aerial_duels_won", "aerial_duels_contested"])
+                logger.info(f"Fetched {len(data)} records for aerial_dominance.")
+                return data
+            else:
+                logger.warning("No data fetched for aerial_dominance.")
+                return pd.DataFrame(columns=[
+                    "player_id", "match_id", "aerial_duels_won", "aerial_duels_contested"])
+        except Exception as e:
+            logger.error(f"Error retrieving aerial_dominance data: {e}")
+            raise
+
+def fetch_defensive_reading():
+    """Retrieve raw data needed to compute defensive_reading."""
+    logger.info("Fetching raw data for defensive_reading...")
+    query = """
+    SELECT s.player_id, s.match_id, 
+           sda.interceptions AS interceptions,
+           sda.clearances AS clearances,
+           s.minutes_played AS minutes_played
+    FROM stats_defensive_actions sda
+    JOIN stats s ON sda.stats_id = s.stats_id
+    """
+    with get_db_cursor() as (cursor, _):
+        try:
+            cursor.execute(query)
+            result = cursor.fetchall()
+            if result:
+                data = pd.DataFrame(result, columns=[
+                    "player_id", "match_id", "interceptions", "clearances", "minutes_played"])
+                logger.info(f"Fetched {len(data)} records for defensive_reading.")
+                return data
+            else:
+                logger.warning("No data fetched for defensive_reading.")
+                return pd.DataFrame(columns=[
+                    "player_id", "match_id", "interceptions", "clearances", "minutes_played"])
+        except Exception as e:
+            logger.error(f"Error retrieving defensive_reading data: {e}")
+            raise
+
+def fetch_final_third_activity():
+    """Retrieve raw data needed to compute final_third_activity."""
+    logger.info("Fetching raw data for final_third_activity...")
+    query = """
+    SELECT s.player_id, s.match_id,
+           sp.carries_into_final_third AS carries_into_final_third,
+           sp.touches_att_3rd AS touches_att_3rd,
+           sp.progressive_carries AS progressive_carries,
+           sp.progressive_passes_received AS progressive_passes_received,
+           sp.take_ons_attempted AS take_ons_attempted,
+           sp.carries AS carries,
+           sp.touches AS touches
+    FROM stats_possession sp
+    JOIN stats s ON sp.stats_id = s.stats_id
+    """
+    with get_db_cursor() as (cursor, _):
+        try:
+            cursor.execute(query)
+            result = cursor.fetchall()
+            if result:
+                data = pd.DataFrame(result, columns=[
+                    "player_id", "match_id", "carries_into_final_third", "touches_att_3rd",
+                    "progressive_carries", "progressive_passes_received", "take_ons_attempted",
+                    "carries", "touches"])
+                logger.info(f"Fetched {len(data)} records for final_third_activity.")
+                return data
+            else:
+                logger.warning("No data fetched for final_third_activity.")
+                return pd.DataFrame(columns=[
+                    "player_id", "match_id", "carries_into_final_third", "touches_att_3rd",
+                    "progressive_carries", "progressive_passes_received", "take_ons_attempted",
+                    "carries", "touches"])
+        except Exception as e:
+            logger.error(f"Error retrieving final_third_activity data: {e}")
+            raise
