@@ -1,10 +1,10 @@
 import numpy as np
 import pandas as pd
-from auxiliary_metrics_calculator.database_connection import logger, get_db_cursor
+from auxiliary_metrics_calculator.database_connection import logger
 from auxiliary_metrics_calculator.utils.log_config import setup_logger
 
-# Configure logger for player metrics
-logger = setup_logger('player_metrics_calculator', 'player_metrics_calculator.log')
+# Configure logger for metrics calculation
+logger = setup_logger('metrics_calculator', 'metrics_calculator.log')
 
 
 def normalize(value, min_val, max_val):
@@ -61,7 +61,7 @@ def calculate_offensive_dependency(data):
     min_val = float(valid_data["offensive_dependency"].min())
     max_val = float(valid_data["offensive_dependency"].max())
 
-    # Encontrar los índices de los equipos con el máximo y mínimo
+    # Encontrar los índices de los equipos con el máximo y mínimo
     max_player_idx = valid_data["offensive_dependency"].idxmax()
     min_player_idx = valid_data["offensive_dependency"].idxmin()
 
@@ -69,7 +69,7 @@ def calculate_offensive_dependency(data):
     max_player_id = valid_data.loc[max_player_idx, "player_id"]
     min_player_id = valid_data.loc[min_player_idx, "player_id"]
 
-    # Log para mostrar el máximo, mínimo y sus team_id
+    # Log para mostrar el máximo, mínimo y sus team_id
     logger.info(f"Maximum {"offensive_dependency"}: {max_val}, player_id ID: {max_player_id}")
     logger.info(f"Minimum {"offensive_dependency"}: {min_val}, player_id ID: {min_player_id}")
 
