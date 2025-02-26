@@ -1,8 +1,6 @@
 from contextlib import contextmanager
 
 import mysql.connector
-import pandas as pd
-from abc import ABC, abstractmethod
 from data_extraction.utils.log_config import setup_logger
 
 # Configure logger for database_connections
