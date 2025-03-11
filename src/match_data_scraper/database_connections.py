@@ -5,7 +5,7 @@ def connect_to_db():
     return mysql.connector.connect(
         host="localhost",
         user="root",
-        database="football_score_performance_database"
+        database="football_performance_score_database"
     )
 
 @contextmanager
@@ -21,12 +21,18 @@ def get_db_cursor():
         cursor.close()
         connection.close()
 
-def insert_match(match_code, home_team_id, away_team_id, match_date, home_score, away_score, stadium):
+# Método para obtener todos los enlaces ya almacenados en la base de datos
+def get_existing_match_links():
+    with get_db_cursor() as (cursor, _):
+        cursor.execute("SELECT match_link FROM matches WHERE match_link IS NOT NULL")
+        return set(row[0] for row in cursor.fetchall())  # Devuelve los enlaces existentes en un conjunto
+
+def insert_match(match_code, home_team_id, away_team_id, match_date, home_score, away_score, stadium, match_link):
     query = """
-    INSERT INTO matches (match_code, home_team_id, away_team_id, match_date, home_score, away_score, stadium)
-    VALUES (%s, %s, %s, %s, %s, %s, %s)
+    INSERT INTO matches (match_code, home_team_id, away_team_id, match_date, home_score, away_score, stadium, match_link)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
     """
-    data = (match_code, home_team_id, away_team_id, match_date, home_score, away_score, stadium)
+    data = (match_code, home_team_id, away_team_id, match_date, home_score, away_score, stadium, match_link)
 
     with get_db_cursor() as (cursor, connection):
         try:
@@ -130,16 +136,18 @@ def insert_player_stats(match_id, player_id, jersey_number, positions, minutes_p
 
 
 def insert_passing_stats(data):
+    print("Valores a insertar:", tuple(data.values()))
+
     query = """
     INSERT INTO stats_passing (
         stats_id, passes_completed, passes_attempted, pass_completion_pct, passes_total_distance,
         passes_progressive_distance, passes_completed_short, passes_attempted_short, pass_completion_pct_short,
         passes_completed_medium, passes_attempted_medium, pass_completion_pct_medium,
-        passes_completed_long, passes_attempted_long, pass_completion_pct_long, assists,
-        expected_assisted_goals, expected_assists, key_passes, passes_into_final_third,
-        passes_into_penalty_area, crosses_into_penalty_area, progressive_passes
+        passes_completed_long, passes_attempted_long, pass_completion_pct_long, expected_assisted_goals,
+        expected_assists, key_passes, passes_into_final_third, passes_into_penalty_area, crosses_into_penalty_area, 
+        progressive_passes
     ) VALUES (
-       %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+       %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
     )
     """
     with get_db_cursor() as (cursor, connection):
@@ -154,12 +162,11 @@ def insert_passing_stats(data):
 def insert_summary_stats(data):
     query = """
     INSERT INTO stats_summary (
-        stats_id, goals, assists, yellow_cards, red_cards, penalties_scored, penalties_attempted, shots,
-        shots_on_target, touches, tackles, interceptions, blocks, xG, npxG, xAG, shot_creating_actions,
-        goal_creating_actions, passes_completed, passes_attempted, pass_completion_rate, progressive_passes,
-        carries, progressive_carries, take_ons_attempted, take_ons_successful
+        stats_id, penalties_scored, penalties_attempted, shots,
+        shots_on_target, xG, npxG, shot_creating_actions,
+        goal_creating_actions
     ) VALUES (
-       %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+       %s, %s, %s, %s, %s, %s, %s, %s, %s
     )
     """
     with get_db_cursor() as (cursor, connection):
@@ -229,11 +236,11 @@ def insert_possession_stats(data):
 def insert_miscellaneous_stats(data):
     query = """
     INSERT INTO stats_miscellaneous (
-        stats_id, cards_yellow, cards_red, cards_yellow_red, fouls_committed, fouls_drawn,
-        offsides, crosses, interceptions, tackles_won, penalty_kicks_won, penalty_kicks_conceded,
+        stats_id, cards_yellow_red, fouls_committed, fouls_drawn,
+        offsides, penalty_kicks_won, penalty_kicks_conceded,
         own_goals, ball_recoveries, aerials_won, aerials_lost, aerials_won_pct
     ) VALUES (
-       %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+       %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
     )
     """
     with get_db_cursor() as (cursor, connection):

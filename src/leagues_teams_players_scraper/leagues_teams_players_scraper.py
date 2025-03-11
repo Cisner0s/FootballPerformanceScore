@@ -1,19 +1,64 @@
 import json
+import logging
 import re
 import time
-import requests
 from bs4 import BeautifulSoup
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from datetime import datetime
 from database_connections import get_db_cursor, insert_league_data, get_league_from_db, insert_team_data, \
     insert_players_and_positions
+from seleniumbase import Driver
 
+logger = logging.getLogger(__name__)
 
-def fetch_html(url, time_between_requests=6):
-    time.sleep(time_between_requests)
-    response = requests.get(url)
-    if response.status_code != 200:
-        raise Exception(f"Error al hacer la solicitud: {response.status_code}")
-    return response.text
+# Palabras clave para verificar si la página es real
+FBREF_KEYWORDS = ["Estadísticas", "Fútbol", "FBref"]
+
+def fetch_html(url, time_between_requests=6, headless=True):
+    time.sleep(time_between_requests)  # Esperar para evitar bloqueos
+
+    # Inicializa el navegador con SeleniumBase (sin detección de bots)
+    driver = Driver(uc=True, headless=headless)
+
+    try:
+        driver.get(url)
+
+        # Aceptar cookies automáticamente si el botón está presente
+        try:
+            cookie_button = WebDriverWait(driver, 5).until(
+                EC.element_to_be_clickable((By.CLASS_NAME, "osano-cm-accept-all"))
+            )
+            cookie_button.click()
+            logger.info("✅ Cookies aceptadas automáticamente.")
+            time.sleep(2)  # Esperar para que se apliquen las cookies
+        except:
+            logger.info("⚠️ No se encontró banner de cookies o ya estaba aceptado.")
+
+        # Esperar hasta que el <body> esté presente
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located((By.TAG_NAME, "body"))
+        )
+
+        html = driver.page_source
+        soup = BeautifulSoup(html, "html.parser")
+
+        # Verificar si el contenido es real
+        full_text_lower = soup.get_text(" ").lower()
+        fbref_detected = any(keyword.lower() in full_text_lower for keyword in FBREF_KEYWORDS)
+
+        if fbref_detected:
+            logger.info("✅ ¡Contenido real de FBRef detectado! El scraping debería funcionar.")
+            return html
+        else:
+            raise Exception("⚠️ No se detectó contenido esperado en la página.")
+
+    except Exception as e:
+        logger.error(f"❌ Error en {url}: {e}")
+        raise
+    finally:
+        driver.quit()
 
 
 def scrape_league_data(league_url):
@@ -23,6 +68,7 @@ def scrape_league_data(league_url):
 
     # Obtener el HTML de la página
     html = fetch_html(league_url)
+    print("Hasta aqui bien")
     soup = BeautifulSoup(html, "html.parser")
 
     # Extraer el nombre de la liga desde el <title>
@@ -271,11 +317,7 @@ def extract_league_code(url):
 
 def main():
     urls_list = [
-        "https://fbref.com/en/comps/9/Premier-League-Stats",
         "https://fbref.com/en/comps/12/La-Liga-Stats",
-        "https://fbref.com/en/comps/20/Bundesliga-Stats",
-        "https://fbref.com/en/comps/13/Ligue-1-Stats",
-        "https://fbref.com/en/comps/11/Serie-A-Stats"
     ]
 
     for league_url in urls_list:

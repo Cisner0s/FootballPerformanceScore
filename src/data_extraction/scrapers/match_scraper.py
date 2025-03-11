@@ -1,13 +1,13 @@
 import os
 import re
-from rich.progress import Progress, BarColumn, TextColumn, TimeRemainingColumn
-import time
-
+from rich.progress import Progress
+from seleniumbase import Driver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 import pandas as pd
-import requests
-from bs4 import BeautifulSoup
 
-from data_extraction.database import database_connections  # Assuming this contains database management functions
+from data_extraction.database import database_connections
 from data_extraction.processors.data_processors import (
     process_summary_data,
     process_passing_data,
@@ -18,6 +18,9 @@ from data_extraction.processors.data_processors import (
     process_goalkeeper_stats,
 )
 from data_extraction.utils.log_config import setup_logger
+import requests
+import time
+from bs4 import BeautifulSoup
 
 # Configure logger for this module
 logger = setup_logger('match_scraper', 'match_scraper.log')
@@ -28,33 +31,52 @@ pd.set_option('display.max_columns', None)
 pd.set_option('display.width', None)
 pd.set_option('display.max_colwidth', None)
 
+# Keywords to verify if the page is real
+FBREF_KEYWORDS = ["Estadísticas", "Fútbol", "FBref"]
 
-def parse_html(url):
-    """
-    Fetch and parse HTML content from a given URL.
+def parse_html(url, time_between_requests=6, headless=True):
+    time.sleep(time_between_requests)  # Wait to avoid blocks
 
-    Args:
-        url (str): The URL to fetch and parse.
+    # Initialize the browser with SeleniumBase (bot detection bypass)
+    driver = Driver(uc=True, headless=headless)
 
-    Returns:
-        BeautifulSoup: Parsed HTML content.
-
-    Raises:
-        requests.exceptions.RequestException: If the request fails.
-    """
-    time_between_requests = 6
-
-    logger.info(f"Fetching URL: {url}")
-    time.sleep(time_between_requests)
     try:
-        response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
-        response.raise_for_status()  # Raise an exception for HTTP errors
-        logger.info(f"Successfully fetched URL: {url}")
-        soup = BeautifulSoup(response.text, 'html.parser')
-        return soup
-    except requests.exceptions.RequestException as e:
-        logger.error(f"Error fetching URL {url}: {e}")
+        driver.get(url)
+
+        # Automatically accept cookies if the button is present
+        try:
+            cookie_button = WebDriverWait(driver, 5).until(
+                EC.element_to_be_clickable((By.CLASS_NAME, "osano-cm-accept-all"))
+            )
+            cookie_button.click()
+            logger.info("Cookies automatically accepted.")
+            time.sleep(2)  # Wait for cookies to apply
+        except:
+            logger.info("No cookie banner found or already accepted.")
+
+        # Wait until the <body> is present
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located((By.TAG_NAME, "body"))
+        )
+
+        html = driver.page_source
+        soup = BeautifulSoup(html, "html.parser")
+
+        # Verify if the content is real
+        full_text_lower = soup.get_text(" ").lower()
+        fbref_detected = any(keyword.lower() in full_text_lower for keyword in FBREF_KEYWORDS)
+
+        if fbref_detected:
+            logger.info("Real FBRef content detected. Scraping should work.")
+            return soup
+        else:
+            raise Exception("Expected content not detected on the page.")
+
+    except Exception as e:
+        logger.error(f"Error in {url}: {e}")
         raise
+    finally:
+        driver.quit()
 
 
 def extract_teams_codes(soup):
@@ -317,7 +339,6 @@ def main(progress, file_name=None):
         file_name = 'match_links.txt'
 
     file_name = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', file_name)
-    scraped_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scraped_matches.txt')
 
     # Read links from the file.
     try:
@@ -328,7 +349,6 @@ def main(progress, file_name=None):
         logger.error(f"File not found: {file_name}. Ensure it is generated first.")
         return
 
-    processed_links = []
 
     # Add a new task to the shared progress instance
     task_id = progress.add_task("Scraping Matches...", total=len(links))
@@ -370,7 +390,8 @@ def main(progress, file_name=None):
             match_data["match_date"],
             match_data["home_score"],
             match_data["away_score"],
-            match_data["stadium"]
+            match_data["stadium"],
+            url
         )
 
         if match_id:
@@ -408,26 +429,10 @@ def main(progress, file_name=None):
         process_dataframe(stats, match_id)
         progress.update(task_id, advance=1)
 
-        # Save processed link to scraped_matches.txt
-        with open(scraped_file, 'a') as scraped:
-            scraped.write(url + '\n')
-        logger.info(f"Link saved to {scraped_file}")
-
-        # Add processed link to the list
-        processed_links.append(url)
-
         # Rate limiting: Ensure no more than 10 requests per minute
         if (index + 1) % 9 == 0:
             logger.info("Rate limit reached, waiting for 60 seconds...")
             time.sleep(60)
-
-    # Remove processed links from the original list
-    links = [link for link in links if link not in processed_links]
-
-    # Update the match_links.txt file
-    with open(file_name, 'w') as file:
-        file.write('\n'.join(links))
-    logger.info(f"Removed processed links from {file_name}")
 
 
 if __name__ == "__main__":

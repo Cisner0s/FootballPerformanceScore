@@ -1,9 +1,14 @@
 import re
-import time
 import requests
-from bs4 import BeautifulSoup
 import pandas as pd
-from src.match_data_scraper import database_connections  # Assuming this contains database management functions
+from match_data_scraper import database_connections  # Assuming this contains database management functions
+import time
+import logging
+from seleniumbase import Driver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from bs4 import BeautifulSoup
 
 # Set options to display the entire DataFrame
 pd.set_option('display.max_rows', None)
@@ -11,11 +16,56 @@ pd.set_option('display.max_columns', None)
 pd.set_option('display.width', None)
 pd.set_option('display.max_colwidth', None)
 
-def parse_html(url):
-    response = requests.get(url)
-    response.raise_for_status()  # This raises an exception if there's an error in the request
-    soup = BeautifulSoup(response.text, 'html.parser')
-    return soup
+# Configuración de Logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Palabras clave para verificar si la página es real
+FBREF_KEYWORDS = ["Estadísticas", "Fútbol", "FBref"]
+
+def parse_html(url, time_between_requests=6, headless=True):
+    time.sleep(time_between_requests)  # Esperar para evitar bloqueos
+
+    # Inicializa el navegador con SeleniumBase (sin detección de bots)
+    driver = Driver(uc=True, headless=headless)
+
+    try:
+        driver.get(url)
+
+        # Aceptar cookies automáticamente si el botón está presente
+        try:
+            cookie_button = WebDriverWait(driver, 5).until(
+                EC.element_to_be_clickable((By.CLASS_NAME, "osano-cm-accept-all"))
+            )
+            cookie_button.click()
+            logger.info("✅ Cookies aceptadas automáticamente.")
+            time.sleep(2)  # Esperar para que se apliquen las cookies
+        except:
+            logger.info("⚠️ No se encontró banner de cookies o ya estaba aceptado.")
+
+        # Esperar hasta que el <body> esté presente
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located((By.TAG_NAME, "body"))
+        )
+
+        html = driver.page_source
+        soup = BeautifulSoup(html, "html.parser")
+
+        # Verificar si el contenido es real
+        full_text_lower = soup.get_text(" ").lower()
+        fbref_detected = any(keyword.lower() in full_text_lower for keyword in FBREF_KEYWORDS)
+
+        if fbref_detected:
+            logger.info("✅ ¡Contenido real de FBRef detectado! El scraping debería funcionar.")
+            return soup
+        else:
+            raise Exception("⚠️ No se detectó contenido esperado en la página.")
+
+    except Exception as e:
+        logger.error(f"❌ Error en {url}: {e}")
+        raise
+    finally:
+        driver.quit()
 
 
 def extract_teams_codes(soup):
@@ -38,6 +88,7 @@ def extract_match_code(url):
 def extract_match_data(soup):
     # Extract match date
     date_tag = soup.find('div', class_='scorebox_meta')
+    print(date_tag)
     if date_tag:
         date_anchor = date_tag.find('a')
         raw_date = date_anchor['href'].split('/')[-1] if date_anchor else None
@@ -47,6 +98,7 @@ def extract_match_data(soup):
 
     # Extract scores
     scores = soup.select('div.scores .score')
+    print(scores)
     home_score = int(scores[0].text.strip()) if len(scores) > 0 else None
     away_score = int(scores[1].text.strip()) if len(scores) > 1 else None
 
@@ -293,7 +345,7 @@ def process_passing_data(stats, player_name, stats_id):
                 return new_columns
 
             df.columns = make_unique_columns(df.columns)
-            #print("Columnas renombradas:", df.columns.tolist())
+            print("Columnas renombradas:", df.columns.tolist())
 
             # Check for required columns
             required_columns = [
@@ -336,28 +388,35 @@ def process_passing_data(stats, player_name, stats_id):
 
                 # Define the columns to parse dynamically
                 stats_mapping = {
-                    "passes_completed": ('Cmp', "int"),
-                    "passes_attempted": ('Int.', "int"),
-                    "pass_completion_pct": ('% Cmp', "float"),
-                    "passes_total_distance": ('Dist. tot.', "int"),
-                    "passes_progressive_distance": ('Dist. prg.', "int"),
-                    "assists": ('Ass', "int"),
-                    "expected_assisted_goals": ('xAG', "float"),
-                    "expected_assists": ('xA', "float"),
-                    "key_passes": ('PC', "int"),
-                    "passes_into_final_third": ('1/3', "int"),
-                    "passes_into_penalty_area": ('PPA', "int"),
-                    "crosses_into_penalty_area": ('CrAP', "int"),
-                    "progressive_passes": ('PrgP', "int"),
+                    "passes_completed": ('Cmp', "int"),  # Pases completados
+                    "passes_attempted": ('Int.', "int"),  # Pases intentados
+                    "pass_completion_pct": ('% Cmp', "float"),  # Porcentaje de pases completados
+                    "passes_total_distance": ('Dist. tot.', "int"),  # Distancia total de los pases
+                    "passes_progressive_distance": ('Dist. prg.', "int"),  # Distancia progresiva de los pases
+
+                    # Pases por distancia
                     "passes_completed_short": ('Cmp.1', "int"),
                     "passes_attempted_short": ('Int..1', "int"),
                     "pass_completion_pct_short": ('% Cmp.1', "float"),
+
                     "passes_completed_medium": ('Cmp.2', "int"),
                     "passes_attempted_medium": ('Int..2', "int"),
                     "pass_completion_pct_medium": ('% Cmp.2', "float"),
+
                     "passes_completed_long": ('Cmp.3', "int"),
                     "passes_attempted_long": ('Int..3', "int"),
                     "pass_completion_pct_long": ('% Cmp.3', "float"),
+
+                    # Creación de juego y asistencias
+                    "expected_assisted_goals": ('xAG', "float"),
+                    "expected_assists": ('xA', "float"),
+                    "key_passes": ('PC', "int"),
+
+                    # Pases avanzados
+                    "passes_into_final_third": ('1/3', "int"),
+                    "passes_into_penalty_area": ('PPA', "int"),
+                    "crosses_into_penalty_area": ('CrAP', "int"),
+                    "progressive_passes": ('PrgP', "int")
                 }
 
                 parsed_stats = {}
@@ -444,31 +503,14 @@ def process_summary_data(stats, player_name, stats_id):
 
                 # Define the columns to parse dynamically
                 stats_mapping = {
-                    "goals": ('Gls.', "int"),
-                    "assists": ('Ass', "int"),
-                    "yellow_cards": ('TA', "int"),
-                    "red_cards": ('TR', "int"),
                     "penalties_scored": ('TP', "int"),
                     "penalties_attempted": ('TPint', "int"),
                     "shots": ('Dis', "int"),
                     "shots_on_target": ('DaP', "int"),
-                    "touches": ('Toques', "int"),
-                    "tackles": ('Tkl', "int"),
-                    "interceptions": ('Int', "int"),
-                    "blocks": ('Bloqueos', "int"),
                     "xG": ('xG', "float"),
                     "npxG": ('npxG', "float"),
-                    "xAG": ('xAG', "float"),
                     "shot_creating_actions": ('ACT', "int"),
                     "goal_creating_actions": ('ACG', "int"),
-                    "passes_completed": ('Cmp', "int"),
-                    "passes_attempted": ('Int.', "int"),
-                    "pass_completion_rate": ('% Cmp', "float"),
-                    "progressive_passes": ('PrgP', "int"),
-                    "carries": ('Transportes', "int"),
-                    "progressive_carries": ('PrgC', "int"),
-                    "take_ons_attempted": ('Att', "int"),
-                    "take_ons_successful": ('Succ', "int")
                 }
 
                 parsed_stats = {}
@@ -658,7 +700,7 @@ def process_defensive_actions_data(stats, player_name, stats_id):
                     "tackles_def_3rd": ('3.º def.', "int"),
                     "tackles_mid_3rd": ('3.º cent.', "int"),
                     "tackles_att_3rd": ('3.º ataq.', "int"),
-                    "challenge_won": ('Tkl', "int"),
+                    "challenge_won": ('Tkl.1', "int"),
                     "challenges": ('Att', "int"),
                     "challenge_tackles_pct": ('Tkl%', "float"),
                     "challenges_lost": ('Pérdida', "int"),
@@ -862,15 +904,10 @@ def process_miscellaneous_data(stats, player_name, stats_id):
 
                 # Define the columns to parse dynamically
                 stats_mapping = {
-                    "cards_yellow": ('TA', "int"),
-                    "cards_red": ('TR', "int"),
                     "cards_yellow_red": ('2a amarilla', "int"),
                     "fouls_committed": ('Fls', "int"),
                     "fouls_drawn": ('FR', "int"),
                     "offsides": ('PA', "int"),
-                    "crosses": ('Pcz', "int"),
-                    "interceptions": ('Int', "int"),
-                    "tackles_won": ('TklG', "int"),
                     "penalty_kicks_won": ('Penal ejecutado', "int"),
                     "penalty_kicks_conceded": ('Penal concedido', "int"),
                     "own_goals": ('GC', "int"),
@@ -976,9 +1013,9 @@ def process_goalkeeper_stats(stats, player_name, match_id, player_id):
                     "gk_passes_throws": ('TI', "int"),
                     "gk_pct_passes_launched": ('%deLanzamientos', "float"),
                     "gk_passes_length_avg": ('Long. prom.', "float"),
-                    "gk_goal_kicks": ('Int.', "int"),
-                    "gk_pct_goal_kicks_launched": ('%deLanzamientos', "float"),
-                    "gk_goal_kick_length_avg": ('Long. prom.', "float"),
+                    "gk_goal_kicks": ('Int..1', "int"),
+                    "gk_pct_goal_kicks_launched": ('%deLanzamientos.1', "float"),
+                    "gk_goal_kick_length_avg": ('Long. prom..1', "float"),
                     "gk_crosses": ('Opp', "int"),
                     "gk_crosses_stopped": ('Stp', "float"),
                     "gk_crosses_stopped_pct": ('% de Stp', "float"),
@@ -1027,6 +1064,7 @@ def main():
 
         try:
             soup = parse_html(url)
+
         except requests.exceptions.RequestException as e:
             print(f"Error fetching the URL: {e}")
             continue
@@ -1055,7 +1093,8 @@ def main():
             match_data["match_date"],
             match_data["home_score"],
             match_data["away_score"],
-            match_data["stadium"]
+            match_data["stadium"],
+            url
         )
 
         if match_id:

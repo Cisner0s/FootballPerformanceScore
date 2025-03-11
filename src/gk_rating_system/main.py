@@ -1,4 +1,3 @@
-# Import necessary modules
 from gk_rating_system.data.gk_data_fetcher import fetch_goalkeeper_stats, fetch_all_matches, fetch_goalkeepers_for_match
 from gk_rating_system.calculator.final_score import calculate_goalkeeper_score
 from gk_rating_system.data.gk_rating_storage import store_goalkeeper_ratings

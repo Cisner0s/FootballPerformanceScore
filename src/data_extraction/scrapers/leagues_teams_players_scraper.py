@@ -1,43 +1,65 @@
 import json
 import re
-import time
 from datetime import datetime
-
-import requests
-from bs4 import BeautifulSoup
-
 from data_extraction.database.database_connections import get_db_cursor, insert_league_data, get_league_from_db, insert_team_data, \
     insert_players_and_positions
 from data_extraction.utils.log_config import setup_logger
+import time
+from bs4 import BeautifulSoup
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from seleniumbase import Driver
 
-# Configure logger for leagues_teams_players_scraper
-logger = setup_logger('leagues_teams_players_scraper', 'leagues_teams_players_scraper.log')
+logger = setup_logger('league_teams_players_scraper', 'league_teams_players_scraper.log')
+
+# Keywords to detect if the page is "real" or if we are being blocked
+FBREF_KEYWORDS = ["Estadísticas", "Fútbol", "FBref"]
 
 
-def fetch_html(url, time_between_requests=6):
-    """
-    Fetch HTML content from a given URL.
+def fetch_html(url, time_between_requests=6, headless=True):
+    time.sleep(time_between_requests)  # Wait to avoid blocks
 
-    Args:
-        url (str): URL to fetch content from.
-        time_between_requests (int): Time delay between requests in seconds.
+    # Initialize the browser with SeleniumBase (bot detection evasion)
+    driver = Driver(uc=True, headless=headless)
 
-    Returns:
-        str: HTML content of the page.
-
-    Raises:
-        Exception: If the HTTP request fails.
-    """
-    logger.info(f"Fetching HTML from URL: {url}")
-    time.sleep(time_between_requests)
     try:
-        response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
-        response.raise_for_status()
-        logger.info(f"Successfully fetched HTML from URL: {url}")
-        return response.text
+        driver.get(url)
+
+        # Automatically accept cookies if the button is present
+        try:
+            cookie_button = WebDriverWait(driver, 5).until(
+                EC.element_to_be_clickable((By.CLASS_NAME, "osano-cm-accept-all"))
+            )
+            cookie_button.click()
+            logger.info("Cookies accepted automatically.")
+            time.sleep(2)  # Wait for cookies to apply
+        except:
+            logger.info("No cookie banner found or already accepted.")
+
+        # Wait until the <body> element is present
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located((By.TAG_NAME, "body"))
+        )
+
+        html = driver.page_source
+        soup = BeautifulSoup(html, "html.parser")
+
+        # Verify if the content is real
+        full_text_lower = soup.get_text(" ").lower()
+        fbref_detected = any(keyword.lower() in full_text_lower for keyword in FBREF_KEYWORDS)
+
+        if fbref_detected:
+            logger.info("FBRef content detected! Scraping should work.")
+            return html
+        else:
+            raise Exception("Expected content not found on the page.")
+
     except Exception as e:
-        logger.error(f"Error fetching HTML from URL {url}: {e}")
-        raise e
+        logger.error(f"Error in {url}: {e}")
+        raise
+    finally:
+        driver.quit()
 
 
 def scrape_league_data(league_url):

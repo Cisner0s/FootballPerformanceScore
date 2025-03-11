@@ -124,31 +124,14 @@ def process_summary_data(stats, player_name, stats_id):
 
             # Define mapping of statistics to column names and types
             stats_mapping = {
-                "goals": ('Gls.', "int"),
-                "assists": ('Ass', "int"),
-                "yellow_cards": ('TA', "int"),
-                "red_cards": ('TR', "int"),
                 "penalties_scored": ('TP', "int"),
                 "penalties_attempted": ('TPint', "int"),
                 "shots": ('Dis', "int"),
                 "shots_on_target": ('DaP', "int"),
-                "touches": ('Toques', "int"),
-                "tackles": ('Tkl', "int"),
-                "interceptions": ('Int', "int"),
-                "blocks": ('Bloqueos', "int"),
                 "xG": ('xG', "float"),
                 "npxG": ('npxG', "float"),
-                "xAG": ('xAG', "float"),
                 "shot_creating_actions": ('ACT', "int"),
                 "goal_creating_actions": ('ACG', "int"),
-                "passes_completed": ('Cmp', "int"),
-                "passes_attempted": ('Int.', "int"),
-                "pass_completion_rate": ('% Cmp', "float"),
-                "progressive_passes": ('PrgP', "int"),
-                "carries": ('Transportes', "int"),
-                "progressive_carries": ('PrgC', "int"),
-                "take_ons_attempted": ('Att', "int"),
-                "take_ons_successful": ('Succ', "int")
             }
 
             # Parse the statistics
@@ -206,23 +189,30 @@ def process_passing_data(stats, player_name, stats_id):
                 "pass_completion_pct": ('% Cmp', "float"),
                 "passes_total_distance": ('Dist. tot.', "int"),
                 "passes_progressive_distance": ('Dist. prg.', "int"),
-                "assists": ('Ass', "int"),
-                "expected_assisted_goals": ('xAG', "float"),
-                "expected_assists": ('xA', "float"),
-                "key_passes": ('PC', "int"),
-                "passes_into_final_third": ('1/3', "int"),
-                "passes_into_penalty_area": ('PPA', "int"),
-                "crosses_into_penalty_area": ('CrAP', "int"),
-                "progressive_passes": ('PrgP', "int"),
+
+                # Pases por distancia
                 "passes_completed_short": ('Cmp.1', "int"),
                 "passes_attempted_short": ('Int..1', "int"),
                 "pass_completion_pct_short": ('% Cmp.1', "float"),
+
                 "passes_completed_medium": ('Cmp.2', "int"),
                 "passes_attempted_medium": ('Int..2', "int"),
                 "pass_completion_pct_medium": ('% Cmp.2', "float"),
+
                 "passes_completed_long": ('Cmp.3', "int"),
                 "passes_attempted_long": ('Int..3', "int"),
                 "pass_completion_pct_long": ('% Cmp.3', "float"),
+
+                # Creación de juego y asistencias
+                "expected_assisted_goals": ('xAG', "float"),
+                "expected_assists": ('xA', "float"),
+                "key_passes": ('PC', "int"),
+
+                # Pases avanzados
+                "passes_into_final_third": ('1/3', "int"),
+                "passes_into_penalty_area": ('PPA', "int"),
+                "crosses_into_penalty_area": ('CrAP', "int"),
+                "progressive_passes": ('PrgP', "int")
             }
 
             # Parse the statistics
@@ -336,7 +326,7 @@ def process_defensive_actions_data(stats, player_name, stats_id):
                 "tackles_def_3rd": ('3.º def.', "int"),
                 "tackles_mid_3rd": ('3.º cent.', "int"),
                 "tackles_att_3rd": ('3.º ataq.', "int"),
-                "challenge_won": ('Tkl', "int"),
+                "challenge_won": ('Tkl.1', "int"),
                 "challenges": ('Att', "int"),
                 "challenge_tackles_pct": ('Tkl%', "float"),
                 "challenges_lost": ('Pérdida', "int"),
@@ -463,15 +453,10 @@ def process_miscellaneous_data(stats, player_name, stats_id):
                 continue  # Skip to the next iteration if validation fails
 
             stats_mapping = {
-                "cards_yellow": ('TA', "int"),
-                "cards_red": ('TR', "int"),
                 "cards_yellow_red": ('2a amarilla', "int"),
                 "fouls_committed": ('Fls', "int"),
                 "fouls_drawn": ('FR', "int"),
                 "offsides": ('PA', "int"),
-                "crosses": ('Pcz', "int"),
-                "interceptions": ('Int', "int"),
-                "tackles_won": ('TklG', "int"),
                 "penalty_kicks_won": ('Penal ejecutado', "int"),
                 "penalty_kicks_conceded": ('Penal concedido', "int"),
                 "own_goals": ('GC', "int"),
@@ -541,9 +526,9 @@ def process_goalkeeper_stats(stats, player_name, match_id, player_id):
                 "gk_passes_throws": ('TI', "int"),
                 "gk_pct_passes_launched": ('%deLanzamientos', "float"),
                 "gk_passes_length_avg": ('Long. prom.', "float"),
-                "gk_goal_kicks": ('Int.', "int"),
-                "gk_pct_goal_kicks_launched": ('%deLanzamientos', "float"),
-                "gk_goal_kick_length_avg": ('Long. prom.', "float"),
+                "gk_goal_kicks": ('Int..1', "int"),
+                "gk_pct_goal_kicks_launched": ('%deLanzamientos.1', "float"),
+                "gk_goal_kick_length_avg": ('Long. prom..1', "float"),
                 "gk_crosses": ('Opp', "int"),
                 "gk_crosses_stopped": ('Stp', "float"),
                 "gk_crosses_stopped_pct": ('% de Stp', "float"),
