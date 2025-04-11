@@ -57,7 +57,6 @@ def calculate_offensive_dependency(data):
         axis=1
     )
     """
-
     min_val = float(valid_data["offensive_dependency"].min())
     max_val = float(valid_data["offensive_dependency"].max())
 

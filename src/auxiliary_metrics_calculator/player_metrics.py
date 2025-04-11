@@ -28,7 +28,7 @@ METRICS_CONFIG = {
         "fetch_func": fetch_combined_dependency,
         "calc_func": calculate_combined_dependency
     },
-    "saving_performance": {
+        "saving_performance": {
         "fetch_func": fetch_saving_performance,
         "calc_func": calculate_saving_performance
     },
@@ -60,7 +60,43 @@ def fetch_and_process_metric(metric_name, metric_config):
     if data is not None and not data.empty:
         logger.info(f"Calculating {metric_name}...")
         calculated_data = metric_config["calc_func"](data)
-        store_metrics(calculated_data, metric_name)
+        if metric_name == "offensive_dependency":
+            store_metrics(calculated_data[["player_id", "match_id", "offensive_dependency"]], "offensive_dependency")
+            store_metrics(calculated_data[["player_id", "match_id", "normalized_offensive_dependency"]],
+                          "normalized_offensive_dependency")
+
+        if metric_name == "defensive_dependency":
+            store_metrics(calculated_data[["player_id", "match_id", "defensive_dependency"]], "defensive_dependency")
+            store_metrics(calculated_data[["player_id", "match_id", "normalized_defensive_dependency"]],
+                          "normalized_defensive_dependency")
+
+        if metric_name == "combined_dependency":
+            store_metrics(calculated_data[["player_id", "match_id", "combined_dependency"]], "combined_dependency")
+            store_metrics(calculated_data[["player_id", "match_id", "normalized_combined_dependency"]],
+                          "normalized_combined_dependency")
+
+        if metric_name == "saving_performance":
+            store_metrics(calculated_data[["player_id", "match_id", "saving_performance"]], "saving_performance")
+            store_metrics(calculated_data[["player_id", "match_id", "normalized_saving_performance"]],
+                          "normalized_saving_performance")
+
+        if metric_name == "aerial_dominance":
+            store_metrics(calculated_data[["player_id", "match_id", "aerial_dominance"]], "aerial_dominance")
+            store_metrics(calculated_data[["player_id", "match_id", "normalized_aerial_dominance"]],
+                          "normalized_aerial_dominance")
+
+        if metric_name == "defensive_reading":
+            store_metrics(calculated_data[["player_id", "match_id", "defensive_reading"]], "defensive_reading")
+            store_metrics(calculated_data[["player_id", "match_id", "normalized_defensive_reading"]],
+                          "normalized_defensive_reading")
+
+        if metric_name == "final_third_activity":
+            store_metrics(calculated_data[["player_id", "match_id", "final_third_activity"]], "final_third_activity")
+            store_metrics(calculated_data[["player_id", "match_id", "normalized_final_third_activity"]],
+                          "normalized_final_third_activity")
+
+        else:
+            store_metrics(calculated_data, metric_name)
     logger.info(f"Finished processing {metric_name}.")
 
 

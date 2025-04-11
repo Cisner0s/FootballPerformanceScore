@@ -197,20 +197,19 @@ def fetch_team_avg_progressive_passes():
     """Retrieve raw data needed to compute team_avg_progressive_passes, including teams with 0 passes."""
     logger.info("Fetching raw data for team_avg_progressive_passes...")
     query = """
-             WITH team_progressive_passes AS (
-                 SELECT p.team_id, s.match_id, SUM(ss.progressive_passes) AS total_progressive_passes
-                 FROM stats_summary ss
-                 JOIN stats s ON ss.stats_id = s.stats_id
-                 JOIN players p ON s.player_id = p.player_id
-                 GROUP BY p.team_id, s.match_id
-             )
-             SELECT t.team_id, t.league_id,
-                    COALESCE(SUM(tp.total_progressive_passes), 0) AS total_progressive_passes,
-                    COUNT(DISTINCT m.match_id) AS matches_played
-             FROM teams t
-             LEFT JOIN matches m ON m.home_team_id = t.team_id OR m.away_team_id = t.team_id
-             LEFT JOIN team_progressive_passes tp ON t.team_id = tp.team_id AND m.match_id = tp.match_id
-             GROUP BY t.team_id, t.league_id
+        WITH team_progressive_passes AS (
+            SELECT p.team_id, s.match_id, SUM(sp.progressive_passes) AS total_progressive_passes
+            FROM stats_passing sp
+            JOIN stats s ON sp.stats_id = s.stats_id
+            JOIN players p ON s.player_id = p.player_id
+            GROUP BY p.team_id, s.match_id
+        )
+        SELECT t.team_id, t.league_id,
+               COALESCE(SUM(tpp.total_progressive_passes), 0) AS total_progressive_passes,
+               COUNT(DISTINCT tpp.match_id) AS matches_played
+        FROM teams t
+        LEFT JOIN team_progressive_passes tpp ON t.team_id = tpp.team_id
+        GROUP BY t.team_id, t.league_id;
          """
 
     columns = ["team_id", "league_id", "total_progressive_passes", "matches_played"]
@@ -278,7 +277,7 @@ def fetch_possession_efficiency():
                        tm.metric_value AS team_avg_possession
                 FROM teams t
                 LEFT JOIN matches m ON m.home_team_id = t.team_id OR m.away_team_id = t.team_id
-                LEFT JOIN team_metrics tm ON t.team_id = tm.team_id AND tm.metric_name = 'team_avg_possession'
+                LEFT JOIN team_metrics tm ON t.team_id = tm.team_id AND tm.metric_name = 'avg_possession'
                 GROUP BY t.team_id, t.league_id, tm.metric_value
                 """
 

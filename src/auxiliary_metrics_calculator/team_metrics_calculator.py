@@ -66,7 +66,7 @@ def calculate_metric(data, metric_name, calculation_func, columns, valid_columns
         raise ValueError(f"Calculation failed due to division by zero in {metric_name}. Check input data.")
 
     # Manejar valores negativos
-    if (valid_data[metric_name] < 0).any():
+    if ((valid_data[metric_name] < 0) & (metric_name != "team_offensive_efficiency")).any():
         logger.warning(f"Negative values found in {metric_name}. Adjusting to absolute values.")
         valid_data[metric_name] += abs(valid_data[metric_name].min())
 
@@ -109,7 +109,7 @@ def calculate_avg_goals_conceded(data):
         data=data,
         metric_name="avg_goals_conceded",
         calculation_func=calculation_func,
-        columns=["team_id", "league_id", "normalized_avg_goals_conceded"],
+        columns=["team_id", "league_id", "goals_conceded", "avg_goals_conceded", "normalized_avg_goals_conceded"],
         valid_columns= ["goals_conceded"]
     )
 
@@ -121,7 +121,7 @@ def calculate_team_avg_assists(data):
         data=data,
         metric_name="team_avg_assists",
         calculation_func=calculation_func,
-        columns=["team_id", "league_id", "normalized_team_avg_assists"],
+        columns=["team_id", "league_id", "total_assists", "team_avg_assists", "normalized_team_avg_assists"],
         valid_columns = ["total_assists"]
     )
 
@@ -157,7 +157,8 @@ def calculate_team_offensive_efficiency(data):
         data=data,
         metric_name="team_offensive_efficiency",
         calculation_func=calculation_func,
-        columns=["team_id", "league_id", "team_offensive_efficiency", "normalized_team_offensive_efficiency"],
+        columns=["team_id", "league_id",  "goals_scored", "total_xG",
+                "team_offensive_efficiency", "normalized_team_offensive_efficiency"],
         valid_columns = ["goals_scored", "total_xG"]
     )
 
@@ -169,7 +170,8 @@ def calculate_team_avg_progressive_passes(data):
         data=data,
         metric_name="team_avg_progressive_passes",
         calculation_func=calculation_func,
-        columns=["team_id", "league_id", "team_avg_progressive_passes", "normalized_team_avg_progressive_passes"],
+        columns=["team_id", "league_id", "total_progressive_passes", "team_avg_progressive_passes",
+                 "normalized_team_avg_progressive_passes"],
         valid_columns = ["total_progressive_passes"]
     )
 
@@ -181,7 +183,8 @@ def calculate_team_defensive_activity(data):
         data=data,
         metric_name="team_defensive_activity",
         calculation_func=calculation_func,
-        columns=["team_id", "league_id", "team_defensive_activity", "normalized_team_defensive_activity"],
+        columns=["team_id", "league_id", "total_defensive_actions",
+                "team_defensive_activity", "normalized_team_defensive_activity"],
         valid_columns = ["total_defensive_actions"]
     )
 
@@ -193,14 +196,14 @@ def calculate_team_effective_shot_ratio(data):
         data=data,
         metric_name="team_effective_shot_ratio",
         calculation_func=calculation_func,
-        columns=["team_id", "league_id", "team_effective_shot_ratio", "normalized_team_effective_shot_ratio"],
+        columns=["team_id", "league_id", "total_shots_on_target", "team_effective_shot_ratio", "normalized_team_effective_shot_ratio"],
         valid_columns = ["goals_scored", "total_shots_on_target"]
     )
 
 def calculate_possession_efficiency(data):
     """Calculate possession_efficiency and normalize."""
     def calculation_func(row):
-        return float(row["goals_scored"]) / (float(row["team_avg_possession"]) + 0.1)
+        return float(row["goals_scored"]) / (float(row["team_avg_possession"]*100) + 0.1)
     return calculate_metric(
         data=data,
         metric_name="possession_efficiency",
@@ -217,7 +220,7 @@ def calculate_team_avg_successful_dribbles(data):
         data=data,
         metric_name="team_avg_successful_dribbles",
         calculation_func=calculation_func,
-        columns=["team_id", "league_id", "team_avg_successful_dribbles", "normalized_team_avg_successful_dribbles"],
+        columns=["team_id", "league_id", "total_successful_dribbles", "team_avg_successful_dribbles", "normalized_team_avg_successful_dribbles"],
         valid_columns = ["total_successful_dribbles"]
     )
 

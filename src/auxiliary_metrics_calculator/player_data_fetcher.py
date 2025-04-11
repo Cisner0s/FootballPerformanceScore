@@ -45,32 +45,36 @@ def fetch_offensive_dependency():
     """Retrieve raw data needed to compute offensive_dependency."""
     logger.info("Fetching raw data for offensive_dependency...")
     query = """
-    WITH player_offensive_actions AS (
+       WITH player_offensive_actions AS (
         SELECT s.player_id, s.match_id,
-               SUM(ss.take_ons_successful) AS player_take_ons_successful,
-               SUM(ss.progressive_carries) AS player_progressive_carries,
-               SUM(ss.progressive_passes) AS player_progressive_passes,
-               SUM(ss.shot_creating_actions) AS player_shot_creating_actions,
-               SUM(ss.goal_creating_actions) AS player_goal_creating_actions,
-               SUM(ss.goals) AS player_goals,
-               SUM(ss.assists) AS player_assists
-        FROM stats_summary ss
-        JOIN stats s ON ss.stats_id = s.stats_id
+               COALESCE(SUM(sp.take_ons_successful), 0) AS player_take_ons_successful,
+               COALESCE(SUM(sp.progressive_carries), 0) AS player_progressive_carries,
+               COALESCE(SUM(sppr.progressive_passes), 0) AS player_progressive_passes,
+               COALESCE(SUM(ss.shot_creating_actions), 0) AS player_shot_creating_actions,
+               COALESCE(SUM(ss.goal_creating_actions), 0) AS player_goal_creating_actions,
+               COALESCE(SUM(s.goals), 0) AS player_goals,
+               COALESCE(SUM(s.assists), 0) AS player_assists
+        FROM stats s
+        LEFT JOIN stats_possession sp ON s.stats_id = sp.stats_id
+        LEFT JOIN stats_passing sppr ON s.stats_id = sppr.stats_id
+        LEFT JOIN stats_summary ss ON s.stats_id = ss.stats_id
         GROUP BY s.player_id, s.match_id
     ),
     team_offensive_actions AS (
         SELECT t.team_id, s.match_id,
-               SUM(ss.take_ons_successful) AS team_take_ons_successful,
-               SUM(ss.progressive_carries) AS team_progressive_carries,
-               SUM(ss.progressive_passes) AS team_progressive_passes,
-               SUM(ss.shot_creating_actions) AS team_shot_creating_actions,
-               SUM(ss.goal_creating_actions) AS team_goal_creating_actions,
-               SUM(ss.goals) AS team_goals,
-               SUM(ss.assists) AS team_assists
-        FROM stats_summary ss
-        JOIN stats s ON ss.stats_id = s.stats_id
+               COALESCE(SUM(sp.take_ons_successful), 0) AS team_take_ons_successful,
+               COALESCE(SUM(sp.progressive_carries), 0) AS team_progressive_carries,
+               COALESCE(SUM(sppr.progressive_passes), 0) AS team_progressive_passes,
+               COALESCE(SUM(ss.shot_creating_actions), 0) AS team_shot_creating_actions,
+               COALESCE(SUM(ss.goal_creating_actions), 0) AS team_goal_creating_actions,
+               COALESCE(SUM(s.goals), 0) AS team_goals,
+               COALESCE(SUM(s.assists), 0) AS team_assists
+        FROM stats s
         JOIN players p ON s.player_id = p.player_id
         JOIN teams t ON p.team_id = t.team_id
+        LEFT JOIN stats_possession sp ON s.stats_id = sp.stats_id
+        LEFT JOIN stats_passing sppr ON s.stats_id = sppr.stats_id
+        LEFT JOIN stats_summary ss ON s.stats_id = ss.stats_id
         GROUP BY t.team_id, s.match_id
     )
     SELECT poa.player_id, poa.match_id, 
@@ -79,14 +83,10 @@ def fetch_offensive_dependency():
            toa.team_take_ons_successful, toa.team_progressive_carries, toa.team_progressive_passes,
            toa.team_shot_creating_actions, toa.team_goal_creating_actions, toa.team_goals, toa.team_assists
     FROM player_offensive_actions poa
-    JOIN team_offensive_actions toa 
-    ON poa.match_id = toa.match_id 
-    AND EXISTS (
-        SELECT 1 
-        FROM players p 
-        WHERE p.player_id = poa.player_id 
-        AND p.team_id = toa.team_id
-    )
+    JOIN players p ON poa.player_id = p.player_id
+    JOIN teams t ON p.team_id = t.team_id
+    JOIN team_offensive_actions toa ON toa.match_id = poa.match_id AND toa.team_id = t.team_id;
+
     """
 
     columns = [

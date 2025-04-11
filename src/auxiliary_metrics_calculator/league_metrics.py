@@ -14,10 +14,9 @@ def fetch_data():
     logger.info("Fetching league defensive actions from the database.")
     query = """
         SELECT 
-        l.league_id, 
-        SUM(DISTINCT sd.tackles + sd.blocks + sd.interceptions + sd.clearances + sd.challenges) AS total_def_actions,
-        COUNT(DISTINCT m.match_id) AS total_matches,
-        SUM(DISTINCT sd.tackles + sd.blocks + sd.interceptions + sd.clearances + sd.challenges) / COUNT(DISTINCT m.match_id) AS avg_def_actions_per_match
+            l.league_id, 
+            SUM(sd.tackles + sd.blocks + sd.interceptions + sd.clearances + sd.challenges) AS total_def_actions,
+            COUNT(DISTINCT m.match_id) AS total_matches
         FROM 
             stats_defensive_actions sd
         JOIN 
@@ -25,10 +24,9 @@ def fetch_data():
         JOIN 
             matches m ON s.match_id = m.match_id
         JOIN 
-            (
-                SELECT DISTINCT t.team_id, t.league_id
-                FROM teams t
-            ) t ON m.home_team_id = t.team_id OR m.away_team_id = t.team_id
+            players p ON s.player_id = p.player_id
+        JOIN 
+            teams t ON p.team_id = t.team_id
         JOIN 
             leagues l ON t.league_id = l.league_id
         GROUP BY 
@@ -49,6 +47,7 @@ def fetch_data():
             logger.error(f"Error retrieving league defensive actions: {e}")
             raise
 
+
 def calculate_metrics(data):
     """
     Compute league-level defensive actions metric.
@@ -58,17 +57,28 @@ def calculate_metrics(data):
         logger.info(
             f"Calculating for League ID: {row['league_id']}, Total Actions: {row['total_def_actions']}, Total Matches: {row['total_matches']}")
 
-    data["league_def_actions"] = data.apply(
+    data["avg_league_def_actions"] = data.apply(
         lambda row: row["total_def_actions"] / row["total_matches"] if row["total_matches"] > 0 else 0, axis=1
+    )
+
+    min_val = float(data["avg_league_def_actions"].min())
+    max_val = float(data["avg_league_def_actions"].max())
+
+    logger.info(f"Min avg_league_def_actions: {min_val}, Max: {max_val}")
+
+    data["normalized_league_def_actions"] = data["avg_league_def_actions"].apply(
+        lambda x: normalize(x, min_val, max_val)
     )
 
     for _, row in data.iterrows():
         logger.info(
-            f"Computed League ID: {row['league_id']}, League Defensive Actions: {row['league_def_actions']}")
+            f"League ID: {row['league_id']}, Raw: {row['avg_league_def_actions']}, Normalized: {row['normalized_league_def_actions']}"
+        )
 
-    return data[["league_id", "league_def_actions"]]
+    return data[["league_id", "total_def_actions", "avg_league_def_actions", "normalized_league_def_actions"]]
 
-def store_metrics(data, metric_name):
+
+def store_metrics(data):
     """
     Store computed metrics in the database, ensuring updates for existing records.
     Args:
@@ -77,10 +87,10 @@ def store_metrics(data, metric_name):
     """
     # Verificar si el DataFrame está vacío
     if data.empty:
-        logger.warning(f"No data available to store for {metric_name}.")
+        logger.warning(f"No data available to store for league metrics.")
         return
 
-    logger.info(f"Storing {metric_name} metrics in the database.")
+    logger.info(f"Storing league metrics in the database.")
 
     # Consulta SQL para insertar o actualizar métricas
     query = """
@@ -93,20 +103,21 @@ def store_metrics(data, metric_name):
         # Usar el contexto de base de datos para manejar la conexión y el cursor
         with get_db_cursor() as (cursor, connection):
             for _, row in data.iterrows():
-                # Manejar NaN como None para que sea compatible con la base de datos
-                metric_value = None if pd.isna(row[metric_name]) else row[metric_name]
+                for metric_name in ["total_def_actions", "avg_league_def_actions", "normalized_league_def_actions"]:
+                    # Manejar NaN como None para que sea compatible con la base de datos
+                    metric_value = None if pd.isna(row[metric_name]) else row[metric_name]
 
-                try:
-                    # Registrar la acción de almacenamiento
-                    logger.info(f"Storing metric: league_id={row['league_id']}, league_def_actions, "
-                                f"metric_value={metric_value}")
+                    try:
+                        # Registrar la acción de almacenamiento
+                        logger.info(f"Storing metric: league_id={row['league_id']}, metric_name={metric_name}, "
+                                    f"metric_value={metric_value}")
 
-                    # Ejecutar la consulta SQL
-                    cursor.execute(query, (row["league_id"], "league_def_actions", row["league_def_actions"]))
-                except Exception as e:
-                    # Registrar el error específico y continuar con el siguiente registro
-                    logger.error(f"Error storing metric for league_id={row['league_id']}: {e}")
-                    continue  # Continuar con el siguiente registro
+                        # Ejecutar la consulta SQL
+                        cursor.execute(query, (row["league_id"], metric_name, metric_value))
+                    except Exception as e:
+                        # Registrar el error específico y continuar con el siguiente registro
+                        logger.error(f"Error storing metric for league_id={row['league_id']}: {e}")
+                        continue  # Continuar con el siguiente registro
 
             # Confirmar los cambios en la base de datos
             connection.commit()
@@ -117,9 +128,17 @@ def store_metrics(data, metric_name):
         logger.error(f"Critical error storing {metric_name} metrics: {e}")
         raise
 
+def normalize(value, min_val, max_val):
+    if max_val > min_val:
+        epsilon = 0.1
+        normalized_value = (float(value) - min_val) / (max_val - min_val)
+        return epsilon + (1 - 2 * epsilon) * normalized_value
+    else:
+        return 0.5
+
 if __name__ == "__main__":
     logger.info("Starting LeagueMetrics execution.")
     fetched_data = fetch_data()
     calculated_data = calculate_metrics(fetched_data)
-    store_metrics(calculated_data, "league_def_actions")
+    store_metrics(calculated_data)
     logger.info("LeagueMetrics execution completed successfully.")
