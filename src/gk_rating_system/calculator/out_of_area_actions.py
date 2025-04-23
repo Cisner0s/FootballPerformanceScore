@@ -1,3 +1,5 @@
+import math
+
 from gk_rating_system.utils.log_config import setup_logger
 
 # Configure logger for this module
@@ -61,8 +63,8 @@ def calculate_out_of_area_actions(stats, wbase=0.45, max_distance=50.0):
         logger.info(f"Raw Score = {def_actions:.4f} * {weight:.4f} = {raw_score:.4f}")
 
         expected_max_score = 3.0
-        normalized_score = raw_score / expected_max_score
-        final_score = min(1.0, normalized_score)
+        log_scaled_score = math.log(1 + raw_score) / math.log(1 + expected_max_score)
+        final_score = min(1.0, log_scaled_score)
 
         return final_score
 
