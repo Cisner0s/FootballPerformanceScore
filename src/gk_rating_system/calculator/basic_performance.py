@@ -4,74 +4,111 @@ from gk_rating_system.utils.helpers import safe_percentage_score
 # Configure logger for this module
 logger = setup_logger('basic_performance', 'basic_performance.log')
 
-def calculate_basic_performance(stats):
+def clamp(value: float, min_value: float, max_value: float) -> float:
+    """Clamp a value between min_value and max_value."""
+    return max(min_value, min(value, max_value))
+
+
+def calculate_basic_performance(stats: dict) -> float:
     """
     Calculate the basic performance score of a goalkeeper based on normalized metrics.
 
     Parameters:
-    - stats: A dictionary with the following normalized keys:
-        - gk_goals_against: Goals conceded (normalized between 0 and 1).
-        - gk_save_pct: Save percentage (can be None, 0-1 or 0-100).
-        - gk_psxg: PSxG differential (normalized between 0 and 1).
-        - gk_defensive_success: Defensive success rate (normalized between 0 and 1).
-        - team_offensive_efficiency: Offensive quality of the rival team (normalized between 0 and 1).
-        - team_defensive_activity: Defensive activity of the goalkeeper's team (normalized between 0 and 1).
-        - avg_goals_conceded: Average goals conceded per game (normalized between 0 and 1).
-        - match_intensity: Match intensity (normalized between 0 and 1).
-        - saving_performance: Quality of saves made (normalized between 0 and 1).
-        - gk_shots_on_target_against: Shots on target faced (normalized between 0 and 1).
-        - gk_crosses: Crosses attempted by the goalkeeper (normalized between 0 and 1).
-        - gk_crosses_stopped: Crosses successfully stopped (normalized between 0 and 1).
-        - challenges: Challenges attempted (normalized between 0 and 1).
-        - blocked_shots: Shots blocked (normalized between 0 and 1).
-        - blocked_passes: Passes blocked (normalized between 0 and 1).
-        - interceptions: Interceptions made (normalized between 0 and 1).
-        - tackles_won: Tackles won (normalized between 0 and 1).
+    - stats: A dictionary with the following normalized keys (0-1 or None for % metrics):
+        - gk_goals_against
+        - gk_save_pct (None, 0-1 or 0-100)
+        - gk_psxg
+        - gk_defensive_success (if None, computed from DI/DS)
+        - team_offensive_efficiency
+        - team_defensive_activity
+        - avg_goals_conceded
+        - match_intensity
+        - saving_performance
+        - gk_shots_on_target_against
+        - gk_crosses
+        - gk_crosses_stopped
+        - challenges
+        - blocked_shots
+        - blocked_passes
+        - interceptions
+        - tackles_won
 
     Returns:
-    - total_score: The total weighted performance score.
+    - total_score: The total weighted performance score (float).
     """
     logger.info("Calculating basic performance score...")
+    logger.info(f"Raw input stats: {stats}")
 
-    weight_goals_against = 0.5 * (
-            stats["team_offensive_efficiency"] + stats["team_defensive_activity"] + stats["avg_goals_conceded"]
-    ) / 3
-    logger.info(f"Weight Goals Against = 0.5 * ({stats['team_offensive_efficiency']} + {stats['team_defensive_activity']} + {stats['avg_goals_conceded']}) / 3 = {weight_goals_against:.4f}")
-    score_goals_against = (1 - stats["gk_goals_against"]) * weight_goals_against
-    logger.info(f"Goals Against Score: (1 - {stats['gk_goals_against']}) * {weight_goals_against:.4f} = {score_goals_against:.4f}")
+    # Helper to replace None with default
+    def safe_value(key: str, default: float = 0.0) -> float:
+        val = stats.get(key)
+        return default if val is None else val
 
-    weight_save_pct = 0.65 * (
-            (stats["saving_performance"] + stats["team_offensive_efficiency"]) / 2 +
-            (stats["match_intensity"] + stats["gk_shots_on_target_against"]) / 2
-    )
-    weight_save_pct = min(weight_save_pct, 0.9)  # Adjusted clamp to allow more score variation
-    logger.info(f"Weight Save Percentage (clamped to 0.9) = {weight_save_pct:.4f}")
-    score_save_pct = safe_percentage_score(stats.get("gk_save_pct"), weight_save_pct, neutral_score=0.7)
-    logger.info(f"Save Percentage Score: safe_percentage_score({stats.get('gk_save_pct')}, weight={weight_save_pct:.4f}) = {score_save_pct:.4f}")
+    # Sanitize and extract
+    ga = safe_value("gk_goals_against")
+    sp = safe_value("gk_save_pct")
+    psxg = safe_value("gk_psxg")
+    ds_rate = safe_value("gk_defensive_success")
+    off_eff = safe_value("team_offensive_efficiency")
+    def_act = safe_value("team_defensive_activity")
+    avg_ga = safe_value("avg_goals_conceded")
+    intensity = safe_value("match_intensity")
+    save_perf = safe_value("saving_performance")
+    shots_on_target = safe_value("gk_shots_on_target_against")
 
-    weight_psxg = 0.55 * (stats["team_offensive_efficiency"] + stats["team_defensive_activity"]) / 2
-    weight_psxg = min(weight_psxg, 0.6)  # Adjusted clamp
-    score_psxg = stats["gk_psxg"] * weight_psxg
-    logger.info(f"PSxG Score: {stats['gk_psxg']} * {weight_psxg:.4f} = {score_psxg:.4f}")
+    # Normalize gk_save_pct
+    if sp > 1:
+        sp /= 100.0
+    logger.info(
+        f"Sanitized values: ga={ga}, sp={sp}, psxg={psxg}, off_eff={off_eff}, def_act={def_act}, avg_ga={avg_ga}, intensity={intensity}, save_perf={save_perf}, shots_on_target={shots_on_target}, ds_rate={ds_rate}")
 
-    DI = (
-            stats["gk_crosses"] + stats["challenges"] +
-            stats["blocked_shots"] + stats["blocked_passes"] + stats["interceptions"]
-    )
-    DS = (
-            stats["gk_crosses_stopped"] + stats["tackles_won"] +
-            stats["blocked_shots"] + stats["blocked_passes"] + stats["interceptions"]
-    )
-    logger.info(f"DI (Defensive Involvement) = {DI:.4f}")
-    logger.info(f"DS (Defensive Successes) = {DS:.4f}")
+    # 1. Goals Against
+    raw_w_ga = 0.5 * (off_eff + def_act + avg_ga) / 3
+    weight_ga = clamp(raw_w_ga, 0.1, 0.5)
+    score_ga = (1.0 - ga) * weight_ga
+    logger.info(f"GA weight={weight_ga:.4f}, score_ga=(1-ga)*w_ga => (1-{ga:.4f})*{weight_ga:.4f}={score_ga:.4f}")
 
-    if DI > 0:
-        ED = DS / DI  # Defensive Success Rate
+    # 2. Save Percentage
+    raw_w_sp = 0.65 * ((save_perf + off_eff) / 2 + (intensity + shots_on_target) / 2)
+    weight_sp = clamp(raw_w_sp, 0.2, 0.8)
+    score_sp = safe_percentage_score(sp, weight=weight_sp, neutral_score=save_perf)
+    logger.info(f"SP weight={weight_sp:.4f}, score_sp=safe_percentage_score({sp:.4f}, {weight_sp:.4f})={score_sp:.4f}")
+
+    # 3. PSxG Differential
+    raw_w_ps = 0.55 * (off_eff + def_act) / 2
+    weight_ps = clamp(raw_w_ps, 0.1, 0.6)
+    score_ps = psxg * weight_ps
+    logger.info(f"PSxG weight={weight_ps:.4f}, score_ps={psxg:.4f}*{weight_ps:.4f}={score_ps:.4f}")
+
+    # 4. Defensive Success
+    if ds_rate == 0.0:
+        # fallback to DI/DS
+        di = safe_value("gk_crosses") + safe_value("challenges") + safe_value("blocked_shots") + safe_value(
+            "blocked_passes") + safe_value("interceptions")
+        ds = safe_value("gk_crosses_stopped") + safe_value("tackles_won") + safe_value("blocked_shots") + safe_value(
+            "blocked_passes") + safe_value("interceptions")
+        if di == 0:
+            logger.warning("DI is zero, setting defensive success rate to neutral 0.5")
+            ds_rate = 0.5
+        else:
+            ds_rate = ds / di
+        logger.info(f"Computed DS rate={ds}/{di}={ds_rate:.4f}")
     else:
-        ED = 0  # No defensive involvement
-    score_defensive_success = ED * 0.15  # Weight for defensive success
-    logger.info(f"Defensive Success Score: {ED:.4f} * 0.15 = {score_defensive_success:.4f}")
+        logger.info(f"Using provided DS rate={ds_rate:.4f}")
+    weight_ds = 0.15
+    score_ds = ds_rate * weight_ds
+    logger.info(f"DS weight={weight_ds:.2f}, score_ds={ds_rate:.4f}*{weight_ds:.2f}={score_ds:.4f}")
 
-    total_score = score_goals_against + score_save_pct + score_psxg + score_defensive_success
-    logger.info(f"Total Basic Performance Score: {total_score:.4f}")
-    return total_score
+    # Aggregate raw score
+    raw_total_score = score_ga + score_sp + score_ps + score_ds
+    logger.info(f"Raw Basic Performance Score={raw_total_score:.4f}")
+
+    # Clamp to [-2, 2] to avoid outliers distorting the distribution
+    clamped_score = clamp(raw_total_score, -2.0, 2.0)
+    logger.info(f"Clamped Score = clamp({raw_total_score:.4f}, -2, 2) = {clamped_score:.4f}")
+
+    # Normalize to [0, 1]
+    normalized_score = (clamped_score + 2) / 4
+    logger.info(f"Normalized Score = ({clamped_score:.4f} + 2) / 4 = {normalized_score:.4f}")
+
+    return normalized_score

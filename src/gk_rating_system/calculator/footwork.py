@@ -1,5 +1,6 @@
 import math
 
+from gk_rating_system.utils.helpers import safe_percentage_score, clamp
 from gk_rating_system.utils.log_config import setup_logger
 
 # Configure logger for this module
@@ -18,21 +19,33 @@ def calculate_weighted_pass_accuracy(stats):
     Returns:
     - The normalized weighted pass accuracy score.
     """
-    # Normalize percentages to [0, 1]
-    pass_completion_pct_short = stats["pass_completion_pct_short"] / 100
-    pass_completion_pct_medium = stats["pass_completion_pct_medium"] / 100
-    pass_completion_pct_long = stats["pass_completion_pct_long"] / 100
+    logger.info("Calculating weighted pass accuracy...")
+
+    short_raw = stats.get("pass_completion_pct_short")
+    medium_raw = stats.get("pass_completion_pct_medium")
+    long_raw = stats.get("pass_completion_pct_long")
+
+    short_pct = safe_percentage_score(short_raw, weight=1.0)
+    medium_pct = safe_percentage_score(medium_raw, weight=1.0)
+    long_pct = safe_percentage_score(long_raw, weight=1.0)
+
+    logger.info(f"Short pass accuracy: safe_percentage_score({short_raw}, 1.0) = {short_pct:.4f}")
+    logger.info(f"Medium pass accuracy: safe_percentage_score({medium_raw}, 1.0) = {medium_pct:.4f}")
+    logger.info(f"Long pass accuracy: safe_percentage_score({long_raw}, 1.0) = {long_pct:.4f}")
 
     # Weights for short, medium, and long passes
     alpha_s, alpha_m, alpha_l = 1, 2, 3
     total_weight = alpha_s + alpha_m + alpha_l
 
-    # Weighted pass accuracy calculation
     weighted_pass_accuracy = (
-                                     (alpha_s * pass_completion_pct_short) +
-                                     (alpha_m * pass_completion_pct_medium) +
-                                     (alpha_l * pass_completion_pct_long)
+                                     alpha_s * short_pct +
+                                     alpha_m * medium_pct +
+                                     alpha_l * long_pct
                              ) / total_weight
+
+    logger.info(f"Weighted Pass Accuracy = ("
+                f"{alpha_s}*{short_pct:.4f} + {alpha_m}*{medium_pct:.4f} + {alpha_l}*{long_pct:.4f}) / {total_weight} "
+                f"= {weighted_pass_accuracy:.4f}")
 
     return weighted_pass_accuracy
 
@@ -53,6 +66,12 @@ def calculate_offensive_progression(stats):
     Returns:
     - The normalized offensive progression score.
     """
+    logger.info("Calculating offensive progression...")
+    logger.info(f"Initial stats: Progressive Passes={stats['progressive_passes']}, "
+                f"Passes into Final Third={stats['passes_into_final_third']}, "
+                f"Passes into Penalty Area={stats['passes_into_penalty_area']}, "
+                f"Key Passes={stats['key_passes']}")
+
     # Calculate ProgFactor
     prog_factor = (
             stats["progressive_passes"] +
@@ -60,13 +79,17 @@ def calculate_offensive_progression(stats):
             stats["passes_into_penalty_area"] +
             2 * stats["key_passes"]
     )
+    logger.info(f"Calculated ProgFactor: {prog_factor}")
 
     # Normalize using logarithmic scaling
-    max_prog_factor = stats["max_prog_factor"]
+    max_prog_factor = 30 # Reference value or maximum expected scale for the number of offensive progression actions
     if max_prog_factor > 0:
         normalized_prog_factor = math.log(1 + prog_factor) / math.log(1 + max_prog_factor)
+        logger.info(f"Normalized ProgFactor calculated: {normalized_prog_factor}")
+
     else:
         normalized_prog_factor = 0
+        logger.info("max_prog_factor is zero or negative. Normalized ProgFactor set to 0.")
 
     return normalized_prog_factor
 
@@ -93,6 +116,13 @@ def calculate_pass_variety(stats):
     Returns:
     - The normalized pass variety score.
     """
+    logger.info("Calculating pass variety...")
+    logger.info(f"Stats: live={stats['passes_live']}, dead={stats['passes_dead']}, "
+                f"free_kicks={stats['passes_free_kicks']}, through_balls={stats['through_balls']}, "
+                f"switches={stats['passes_switches']}, crosses={stats['crosses']}, "
+                f"throw_ins={stats['throw_ins']}, corners_in={stats['corner_kicks_in']}, "
+                f"corners_out={stats['corner_kicks_out']}, corners_straight={stats['corner_kicks_straight']}")
+
     # Calculate variety score
     variety_score = (
             1.0 * stats["passes_live"] +
@@ -106,13 +136,17 @@ def calculate_pass_variety(stats):
             0.6 * stats["corner_kicks_out"] +
             0.6 * stats["corner_kicks_straight"]
     )
+    logger.info(f"Raw Variety Score = {variety_score:.4f}")
 
     # Normalize using logarithmic scaling
-    max_variedad = stats["max_variedad"]
+    max_variedad = 35 # Represent the max variety contemplated
     if max_variedad > 0:
         normalized_variety = math.log(1 + variety_score) / math.log(1 + max_variedad)
+        logger.info(f"Normalized Variety = log(1 + {variety_score:.4f}) / log(1 + {max_variedad}) = {normalized_variety:.4f}")
+
     else:
         normalized_variety = 0
+        logger.info("max_variedad is zero or negative. Normalized Variety set to 0.")
 
     return normalized_variety
 
@@ -133,26 +167,42 @@ def calculate_goalkeeper_specific_stats(stats, beta=0.6):
     Returns:
     - The normalized goalkeeper-specific score.
     """
-    # Calculate launched pass effectiveness
-    if stats["gk_passes_launched"] > 0:
-        launched_pass_effectiveness = stats["gk_passes_completed_launched"] / stats["gk_passes_launched"]
+    logger.info("Calculating goalkeeper-specific statistics...")
+
+    # 1. Launched pass effectiveness
+    launched_total = stats.get("gk_passes_launched", 0) or 0
+    launched_completed = stats.get("gk_passes_completed_launched", 0) or 0
+    if launched_total > 0:
+        launched_pass_effectiveness = launched_completed / launched_total
+        logger.info(f"Launched pass effectiveness = {launched_completed} / {launched_total} = {launched_pass_effectiveness:.4f}")
     else:
-        launched_pass_effectiveness = 0
+        launched_pass_effectiveness = 0.0
+        logger.info("No launched passes. Launched pass effectiveness = 0.0000")
 
-    # Logistic normalization for launched pass effectiveness
-    k_logistic, x0_logistic = 10, 0.5
-    normalized_launched_effectiveness = 1 / (1 + math.exp(-k_logistic * (launched_pass_effectiveness - x0_logistic)))
+    # 2. Logistic normalization of launched effectiveness
+    k_logistic, x0_logistic = 8.0, 0.5
+    normalized_launched_effectiveness = 1.0 / (1.0 + math.exp(-k_logistic * (launched_pass_effectiveness - x0_logistic)))
+    logger.info(f"Logistic normalization of effectiveness = 1 / (1 + exp(-{k_logistic} * ({launched_pass_effectiveness:.4f} - {x0_logistic}))) = {normalized_launched_effectiveness:.4f}")
 
-    # Normalize average pass length
-    avg_pass_length = stats["gk_goal_kick_length_avg"]
-    min_length, max_length = stats["min_gk_pass_length"], stats["max_gk_pass_length"]
-    if max_length > min_length:
-        normalized_avg_length = (avg_pass_length - min_length) / (max_length - min_length)
+    # 3. Normalize average goal kick length with constants
+    avg_length_raw = stats.get("gk_goal_kick_length_avg")
+    # Fixed historical range
+    min_length, max_length = 10.0, 50.0
+
+    if avg_length_raw is None:
+        normalized_avg_length = 0.5
+        logger.warning("Average goal kick length is None; normalized_avg_length set to 0.5000.")
     else:
-        normalized_avg_length = 0
+        # Ensure within bounds
+        clamped_length = clamp(avg_length_raw, min_length, max_length)
+        normalized_avg_length = (clamped_length - min_length) / (max_length - min_length)
+        logger.info(
+            f"Normalized avg goal kick length = ({clamped_length:.2f} - {min_length:.2f}) / ({max_length:.2f} - {min_length:.2f}) = {normalized_avg_length:.4f}")
 
-    # Combine scores with weighting
-    goalkeeper_specific_score = beta * normalized_launched_effectiveness + (1 - beta) * normalized_avg_length
+    # 4. Final score combination
+    goalkeeper_specific_score = beta * normalized_launched_effectiveness + (1.0 - beta) * normalized_avg_length
+    logger.info(
+        f"Goalkeeper-specific score = {beta:.2f} * {normalized_launched_effectiveness:.4f} + {(1.0 - beta):.2f} * {normalized_avg_length:.4f} = {goalkeeper_specific_score:.4f}")
 
     return goalkeeper_specific_score
 
@@ -175,38 +225,66 @@ def calculate_possession_control(stats):
     Returns:
     - The normalized possession control score.
     """
-    # Normalize touches in the defensive penalty area
-    if stats["max_touches_def_pen_area"] > 0:
-        normalized_def_pen_touches = stats["touches_def_pen_area"] / stats["max_touches_def_pen_area"]
-    else:
-        normalized_def_pen_touches = 0
+    logger.info("Calculating possession control...")
 
-    # Normalize live ball touches
-    if stats["max_touches_live_ball"] > 0:
-        normalized_live_ball_touches = stats["touches_live_ball"] / stats["max_touches_live_ball"]
-    else:
-        normalized_live_ball_touches = 0
+    max_touches_def_pen_area = 30
+    max_touches_live_ball = 50
+    max_carries_progressive_distance = 200
 
-    # Successful dribbles are already normalized
-    normalized_dribbles = stats["take_ons_successful_pct"]
+    score = 0
+    total_weight = 0
 
-    # Normalize progressive carry distance
-    if stats["max_carries_progressive_distance"] > 0:
-        normalized_carry_distance = stats["carries_progressive_distance"] / stats["max_carries_progressive_distance"]
-    else:
-        normalized_carry_distance = 0
+    # Touches in defensive penalty area
+    touches_def_pen_area = stats.get("touches_def_pen_area")
+    if touches_def_pen_area is not None:
+        ratio = touches_def_pen_area / (max_touches_def_pen_area + 1)
+        logger.info(
+            f"Touch ratio in defensive area = {touches_def_pen_area} / {max_touches_def_pen_area + 1} = {ratio:.4f}")
+        score += ratio * 0.3
+        total_weight += 0.3
 
-    # Aggregate scores with weights
-    omega1, omega2, omega3, omega4 = 0.4, 0.2, 0.2, 0.2
-    total_weight = omega1 + omega2 + omega3 + omega4
-    possession_control_score = (
-                                       omega1 * normalized_def_pen_touches +
-                                       omega2 * normalized_live_ball_touches +
-                                       omega3 * normalized_dribbles +
-                                       omega4 * normalized_carry_distance
-                               ) / total_weight
+    # Live ball passes (en vez de touches_live_ball como decía la docstring)
+    passes_live = stats.get("passes_live")
+    if passes_live is not None:
+        ratio = passes_live / (max_touches_live_ball + 1)
+        logger.info(f"Live passes ratio = {passes_live} / {max_touches_live_ball + 1} = {ratio:.4f}")
+        score += ratio * 0.2
+        total_weight += 0.2
 
-    return possession_control_score
+    # Progressive carry distance
+    prog_distance = stats.get("carries_progressive_distance")
+    if prog_distance is not None:
+        ratio = prog_distance / (max_carries_progressive_distance + 1)
+        logger.info(
+            f"Progressive carry distance ratio = {prog_distance} / {max_carries_progressive_distance + 1} = {ratio:.4f}")
+        score += ratio * 0.2
+        total_weight += 0.2
+
+    # Successful dribbles ratio
+    take_ons_attempted = stats.get("take_ons_attempted")
+    take_ons_successful = stats.get("take_ons_successful")
+    if take_ons_attempted is not None and take_ons_attempted > 0 and take_ons_successful is not None:
+        dribble_ratio = take_ons_successful / take_ons_attempted
+        logger.info(f"Dribble success ratio = {take_ons_successful} / {take_ons_attempted} = {dribble_ratio:.4f}")
+        score += dribble_ratio * 0.2
+        total_weight += 0.2
+
+    # Free kicks / dead passes
+    passes_free_kicks = stats.get("passes_free_kicks")
+    passes_dead = stats.get("passes_dead")
+    if passes_free_kicks is not None and passes_dead is not None:
+        free_kick_ratio = passes_free_kicks / (passes_dead + 1)
+        logger.info(f"Free kick ratio = {passes_free_kicks} / ({passes_dead} + 1) = {free_kick_ratio:.4f}")
+        score += free_kick_ratio * 0.1
+        total_weight += 0.1
+
+    if total_weight == 0:
+        logger.info("No valid stats provided. Returning score = 0.0")
+        return 0.0
+
+    final_score = score / total_weight
+    logger.info(f"Total weighted possession control score = {final_score:.4f}")
+    return final_score
 
 
 def calculate_footwork(stats, wprecision=0.4, wprog=0.3, wvariedad=0.1, wGK_specific=0.2, wposesion=0.1, beta=0.6):
@@ -226,12 +304,23 @@ def calculate_footwork(stats, wprecision=0.4, wprog=0.3, wvariedad=0.1, wGK_spec
     Returns:
     - The final normalized footwork score.
     """
+    logger.info("Calculating overall footwork score...")
+
     # Calculate individual metric scores
     precision_score = calculate_weighted_pass_accuracy(stats)
+    logger.info(f"Precision Score (weighted pass accuracy) = {precision_score:.4f}")
+
     progression_score = calculate_offensive_progression(stats)
+    logger.info(f"Progression Score (offensive progression) = {progression_score:.4f}")
+
     variety_score = calculate_pass_variety(stats)
+    logger.info(f"Variety Score (pass variety) = {variety_score:.4f}")
+
     gk_specific_score = calculate_goalkeeper_specific_stats(stats, beta)
+    logger.info(f"GK Specific Score = {gk_specific_score:.4f}")
+
     possession_score = calculate_possession_control(stats)
+    logger.info(f"Possession Control Score = {possession_score:.4f}")
 
     # Apply weights to each metric
     weighted_precision = wprecision * precision_score
@@ -240,10 +329,28 @@ def calculate_footwork(stats, wprecision=0.4, wprog=0.3, wvariedad=0.1, wGK_spec
     weighted_gk_specific = wGK_specific * gk_specific_score
     weighted_possession = wposesion * possession_score
 
+    logger.info(f"Weighted Scores: Precision={weighted_precision:.4f}, "
+                f"Progression={weighted_progression:.4f}, Variety={weighted_variety:.4f}, "
+                f"GK Specific={weighted_gk_specific:.4f}, Possession={weighted_possession:.4f}")
+
     # Calculate the final weighted score
     total_weights = wprecision + wprog + wvariedad + wGK_specific + wposesion
     final_score = (
-                          weighted_precision + weighted_progression + weighted_variety + weighted_gk_specific + weighted_possession
+                          weighted_precision + weighted_progression +
+                          weighted_variety + weighted_gk_specific + weighted_possession
                   ) / total_weights
+
+    logger.info(f"✅ Final Footwork Score = Total Weighted Score / Total Weights = {final_score:.4f}")
+
+    # Apply consistency bonus if progression is 0 but other scores are strong
+    if (
+        progression_score == 0 and
+        precision_score > 0.7 and
+        variety_score > 0.85 and
+        gk_specific_score > 0.15
+    ):
+        logger.info("Applying consistency bonus (5%) due to strong performance in all areas except progression.")
+        final_score *= 1.05
+        final_score = min(final_score, 1.0)
 
     return final_score

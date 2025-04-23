@@ -19,5 +19,5 @@ __pycache__/
 src/data_extraction/logs/
 src/match_management/app/logs/
 src/auxiliary_metrics_calculator/logs
-
+src/gk_rating_system/logs/
 

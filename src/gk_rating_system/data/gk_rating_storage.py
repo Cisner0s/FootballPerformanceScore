@@ -1,6 +1,6 @@
 from gk_rating_system.data.db_connection import get_db_cursor, logger
 
-def store_goalkeeper_ratings(player_id, position_id, role_id, match_id, scores, final_score):
+def store_goalkeeper_ratings(player_id, role_id, match_id, scores, final_score):
     """
     Stores the calculated goalkeeper rating in the database.
 
@@ -14,10 +14,10 @@ def store_goalkeeper_ratings(player_id, position_id, role_id, match_id, scores, 
     """
     query = """
     INSERT INTO goalkeeper_ratings (
-        player_id, position_id, role_id, match_id, rating, 
+        player_id, role_id, match_id, rating, 
         basic_performance, out_of_area_actions, footwork, 
         reliability, discipline, offensive_participation, created_at
-    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
     ON DUPLICATE KEY UPDATE
         rating = VALUES(rating),
         basic_performance = VALUES(basic_performance),
@@ -32,7 +32,7 @@ def store_goalkeeper_ratings(player_id, position_id, role_id, match_id, scores, 
     try:
         with get_db_cursor() as (cursor, _):
             cursor.execute(query, (
-                player_id, position_id, role_id, match_id, final_score,
+                player_id, role_id, match_id, final_score,
                 scores["basic_performance"], scores["out_of_area_actions"], scores["footwork"],
                 scores["reliability"], scores["discipline"], scores["offensive_participation"]
             ))

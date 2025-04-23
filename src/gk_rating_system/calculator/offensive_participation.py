@@ -5,8 +5,6 @@ from gk_rating_system.utils.log_config import setup_logger
 # Configure logger for this module
 logger = setup_logger('offensive_participation', 'offensive_participation.log')
 
-
-
 def calculate_offensive_participation(stats, max_offensive_reference=4):
     """
     Calculate the offensive participation score for a goalkeeper based on goals and assists.
@@ -22,27 +20,33 @@ def calculate_offensive_participation(stats, max_offensive_reference=4):
     Returns:
     - The normalized offensive participation score.
     """
-    # Weights for goals and assists
+    logger.info("Calculating offensive participation...")
+
     alpha_g = 2.0  # Weight for goals
     alpha_a = 1.0  # Weight for assists
 
-    # Calculate unified offensive score
-    offensive_score = (
-        alpha_g * stats["goals"] +
-        alpha_a * stats["assists"]
-    )
-
-    # Normalize using logarithmic scaling
+    goals = stats.get("goals", 0)
+    assists = stats.get("assists", 0)
     max_offensive = stats.get("max_offensive", max_offensive_reference)
+
+    logger.info(f"Inputs - Goals: {goals}, Assists: {assists}, Max Offensive: {max_offensive}")
+
+    offensive_score = alpha_g * goals + alpha_a * assists
+    logger.info(f"Unified Offensive Score = {alpha_g}*{goals} + {alpha_a}*{assists} = {offensive_score:.4f}")
+
     if max_offensive > 0:
         normalized_offensive = math.log(1 + offensive_score) / math.log(1 + max_offensive)
+        logger.info(
+            f"Normalized Offensive = log(1 + {offensive_score}) / log(1 + {max_offensive}) = {normalized_offensive:.4f}"
+        )
     else:
         normalized_offensive = 0
+        logger.info("max_offensive is zero or invalid. Normalized offensive set to 0.")
 
     return normalized_offensive
 
 
-def calculate_final_offensive_participation(stats, wbase=0.2, max_offensive_reference=4):
+def calculate_final_offensive_participation(stats, wbase=1, max_offensive_reference=4):
     """
     Calculate the final offensive participation score for a goalkeeper.
 
@@ -58,13 +62,14 @@ def calculate_final_offensive_participation(stats, wbase=0.2, max_offensive_refe
     Returns:
     - The final offensive participation score in [0, wbase].
     """
-    # Calculate the normalized offensive participation score
+    logger.info("Calculating final offensive participation score...")
+
     normalized_offensive = calculate_offensive_participation(stats, max_offensive_reference)
 
-    # Calculate the final offensive participation score
-    final_offensive_participation = wbase * normalized_offensive
+    final_score = wbase * normalized_offensive
+    logger.info(f"Final Score = {wbase} * {normalized_offensive:.4f} = {final_score:.4f}")
 
-    # Ensure the score stays within [0, wbase]
-    final_offensive_participation = max(0, min(wbase, final_offensive_participation))
+    final_score = max(0, min(wbase, final_score))
+    logger.info(f"Clamped Final Offensive Participation Score = {final_score:.4f}")
 
-    return final_offensive_participation
+    return final_score

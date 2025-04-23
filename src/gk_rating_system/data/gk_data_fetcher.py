@@ -1,4 +1,7 @@
-from gk_rating_system.data.db_connection import get_db_cursor, logger
+from gk_rating_system.data.db_connection import get_db_cursor
+from gk_rating_system.utils.log_config import setup_logger
+
+logger = setup_logger('gk_data_fetcher', 'gk_data_fetcher.log')
 
 def execute_query(query, params=None, fetch_one=False):
     """
@@ -41,13 +44,92 @@ def fetch_goalkeepers_for_match(match_id):
 def fetch_goalkeeper_stats(player_id, match_id):
     """Retrieves the goalkeeper's statistics for a specific match."""
     query = """
-    SELECT gk_shots_on_target_against, gk_goals_against, gk_saves, gk_save_pct, gk_psxg,
-           gk_passes_completed_launched, gk_passes_launched, gk_passes_pct_launched,
-           gk_passes_length_avg, gk_goal_kicks, gk_pct_goal_kicks_launched, gk_goal_kick_length_avg,
-           gk_crosses, gk_crosses_stopped, gk_crosses_stopped_pct, gk_def_actions_outside_pen_area,
-           gk_avg_distance_def_actions
-    FROM goalkeeper_stats
-    WHERE player_id = %s AND match_id = %s
+        SELECT 
+            gk.gk_shots_on_target_against, gk.gk_goals_against, gk.gk_saves, gk.gk_save_pct, gk.gk_psxg,
+            gk.gk_passes_completed_launched, gk.gk_passes_launched, gk.gk_passes_pct_launched,
+            gk.gk_passes_length_avg, gk.gk_goal_kicks, gk.gk_pct_goal_kicks_launched, gk.gk_goal_kick_length_avg,
+            gk.gk_crosses, gk.gk_crosses_stopped, gk.gk_crosses_stopped_pct,
+            gk.gk_def_actions_outside_pen_area, gk.gk_avg_distance_def_actions,
+        
+            COALESCE(SUM(sda.challenges), 0) AS challenges,
+            COALESCE(SUM(sda.blocked_shots), 0) AS blocked_shots,
+            COALESCE(SUM(sda.blocked_passes), 0) AS blocked_passes,
+            COALESCE(SUM(sda.interceptions), 0) AS interceptions,
+            COALESCE(SUM(sda.tackles_won), 0) AS tackles_won,
+            sda.errors, 
+            sda.clearances,  
+            
+            spass.pass_completion_pct_short,
+            spass.pass_completion_pct_medium,
+            spass.pass_completion_pct_long,
+            spass.progressive_passes,
+            spass.passes_into_final_third,
+            spass.passes_into_penalty_area,
+            spass.key_passes,
+        
+            spt.passes_live,
+            spt.passes_dead,
+            spt.passes_free_kicks,
+            spt.through_balls,
+            spt.passes_switches,
+            spt.crosses,
+            spt.throw_ins,
+            spt.corner_kicks_in,
+            spt.corner_kicks_out,
+            spt.corner_kicks_straight,
+            
+            sp.touches_def_pen_area,
+            sp.carries_distance,
+            sp.carries_progressive_distance,
+            sp.take_ons_attempted,
+            sp.take_ons_successful_pct,
+            sp.miscontrols,
+            sp.dispossessed,
+            sp.touches_live_ball,
+            
+            sm.penalty_kicks_conceded,
+            sm.own_goals,
+            sm.fouls_committed,
+            
+            s.yellow_cards,
+            s.red_cards,
+            s.goals,
+            s.assists,
+            
+            tm1.metric_value AS team_offensive_efficiency,
+            tm2.metric_value AS team_defensive_activity,
+            tm3.metric_value AS avg_goals_conceded,
+            mm.metric_value AS match_intensity,
+            pm.metric_value AS saving_performance,
+            rtm.metric_value AS rival_team_difficulty_index
+        
+        FROM goalkeeper_stats gk
+        JOIN players p ON gk.player_id = p.player_id
+        JOIN teams t ON p.team_id = t.team_id
+        JOIN matches m ON gk.match_id = m.match_id
+        
+        LEFT JOIN stats s ON s.player_id = p.player_id AND s.match_id = gk.match_id
+        LEFT JOIN stats_defensive_actions sda ON s.stats_id = sda.stats_id
+        LEFT JOIN stats_passing spass ON s.stats_id = spass.stats_id
+        LEFT JOIN stats_pass_types spt ON s.stats_id = spt.stats_id
+        LEFT JOIN stats_possession sp ON s.stats_id = sp.stats_id
+        LEFT JOIN stats_miscellaneous sm ON s.stats_id = sm.stats_id
+
+        LEFT JOIN team_metrics tm1 ON t.team_id = tm1.team_id AND t.league_id = tm1.league_id AND tm1.metric_name = 'normalized_team_offensive_efficiency'
+        LEFT JOIN team_metrics tm2 ON t.team_id = tm2.team_id AND t.league_id = tm2.league_id AND tm2.metric_name = 'normalized_team_defensive_activity'
+        LEFT JOIN team_metrics tm3 ON t.team_id = tm3.team_id AND t.league_id = tm3.league_id AND tm3.metric_name = 'normalized_avg_goals_conceded'
+        
+        LEFT JOIN match_metrics mm ON gk.match_id = mm.match_id AND mm.metric_name = 'normalized_match_intensity'
+        LEFT JOIN player_metrics pm ON gk.player_id = pm.player_id AND gk.match_id = pm.match_id AND pm.metric_name = 'normalized_saving_performance'
+        
+        LEFT JOIN team_metrics rtm ON rtm.metric_name = 'normalized_team_difficulty_index' AND (
+            (p.team_id = m.home_team_id AND rtm.team_id = m.away_team_id) OR
+            (p.team_id = m.away_team_id AND rtm.team_id = m.home_team_id)
+        )
+        
+        WHERE gk.player_id = %s AND gk.match_id = %s
+        GROUP BY gk.player_id, gk.match_id;
+
     """
     stats = execute_query(query, (player_id, match_id), fetch_one=True)
     if not stats:
