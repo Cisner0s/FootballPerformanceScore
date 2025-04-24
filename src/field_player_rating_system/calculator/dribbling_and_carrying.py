@@ -1,0 +1,62 @@
+def calculate_successful_dribbles(stats: dict) -> float:
+    """
+    Measures how often the player succeeds in dribbling attempts.
+
+    Metrics used:
+    - total_successful_dribbles
+
+    Auxiliary metrics used:
+    - normalized_team_avg_successful_dribbles
+    - normalized_team_offensive_efficiency
+    - normalized_combined_dependency
+    """
+    ...
+
+
+def calculate_carrying_volume(stats: dict) -> float:
+    """
+    Evaluates the player's volume of progressive actions with the ball.
+
+    Metrics used:
+    - total_progressive_passes (proxy for carries if no specific carry stat)
+
+    Auxiliary metrics used:
+    - normalized_final_third_activity
+    - normalized_combined_dependency
+    - normalized_possession_efficiency
+    """
+    ...
+
+
+def calculate_dribbling_impact(stats: dict) -> float:
+    """
+    Evaluates contextual impact of dribbling and carrying in attack.
+
+    Metrics used:
+    - total_successful_dribbles
+    - total_progressive_passes
+
+    Auxiliary metrics used:
+    - normalized_team_avg_progressive_passes
+    - offensive_dependency
+    - final_third_activity
+    """
+    ...
+
+
+def calculate_dribbling_and_carrying(stats: dict) -> float:
+    """
+    Aggregates metrics related to dribbling and carrying actions.
+
+    Components:
+    - Successful Dribbles
+    - Carrying Volume
+    - Dribbling Impact
+    """
+    dribbles_score = calculate_successful_dribbles(stats)
+    carrying_score = calculate_carrying_volume(stats)
+    impact_score = calculate_dribbling_impact(stats)
+
+    total = (dribbles_score + carrying_score + impact_score) / 3
+
+    return total
