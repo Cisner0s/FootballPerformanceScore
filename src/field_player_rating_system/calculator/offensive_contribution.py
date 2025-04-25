@@ -1,6 +1,8 @@
-from field_player_rating_system.config.offensive_internal_weights import OFFENSIVE_WEIGHTS_BY_ROLE
+from field_player_rating_system.config.offensive_internal_weights import OFFENSIVE_WEIGHTS_BY_ROLE, \
+    DEFAULT_OFFENSIVE_WEIGHTS
+from field_player_rating_system.utils.log_config import setup_logger
 
-weights = OFFENSIVE_WEIGHTS_BY_ROLE.get(role, DEFAULT_OFFENSIVE_WEIGHTS)
+logger = setup_logger('offensive_contribution', 'offensive_contribution.log')
 
 def calculate_goals(stats: dict) -> float:
     """
@@ -56,10 +58,17 @@ def calculate_offensive_contribution(stats: dict, role: str) -> float:
     - Assists
     - Shooting
     """
+    weights = OFFENSIVE_WEIGHTS_BY_ROLE.get(role, DEFAULT_OFFENSIVE_WEIGHTS)
+
     goal_score = calculate_goals(stats)
     assist_score = calculate_assists(stats)
     shooting_score = calculate_shooting(stats)
 
-    total = (goal_score + assist_score + shooting_score) / 3
+    total = (
+        weights["goals"] * goal_score +
+        weights["assists"] * assist_score +
+        weights["shooting"] * shooting_score
+    )
 
     return total
+

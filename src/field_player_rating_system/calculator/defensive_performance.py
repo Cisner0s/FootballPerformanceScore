@@ -1,7 +1,8 @@
-from field_player_rating_system.config.defensive_internal_weights import DEFENSIVE_WEIGHTS_BY_ROLE
+from field_player_rating_system.config.defensive_internal_weights import DEFENSIVE_WEIGHTS_BY_ROLE, \
+    DEFAULT_DEFENSIVE_WEIGHTS
+from field_player_rating_system.utils.log_config import setup_logger
 
-weights = DEFENSIVE_WEIGHTS_BY_ROLE.get(role, DEFAULT_DEFENSIVE_WEIGHTS)
-
+logger = setup_logger('defensive_performance', 'defensive_performance.log')
 
 def calculate_tackling(stats: dict) -> float:
     """
@@ -98,7 +99,7 @@ def calculate_ground_duels(stats: dict) -> float:
 
 def calculate_defensive_performance(stats: dict, role: str) -> float:
     """
-    Aggregates all defensive metrics into a single score.
+    Aggregates all defensive metrics into a single score, using role-specific internal weights.
 
     Components:
     - Tackling
@@ -108,6 +109,8 @@ def calculate_defensive_performance(stats: dict, role: str) -> float:
     - Aerial Duels
     - Ground Duels
     """
+    weights = DEFENSIVE_WEIGHTS_BY_ROLE.get(role, DEFAULT_DEFENSIVE_WEIGHTS)
+
     tackling_score = calculate_tackling(stats)
     interception_score = calculate_interceptions(stats)
     block_score = calculate_blocks(stats)
@@ -116,12 +119,12 @@ def calculate_defensive_performance(stats: dict, role: str) -> float:
     ground_score = calculate_ground_duels(stats)
 
     total = (
-        tackling_score +
-        interception_score +
-        block_score +
-        clearance_score +
-        aerial_score +
-        ground_score
-    ) / 6
+        weights["tackling"] * tackling_score +
+        weights["interceptions"] * interception_score +
+        weights["blocks"] * block_score +
+        weights["clearances"] * clearance_score +
+        weights["aerial_duels"] * aerial_score +
+        weights["ground_duels"] * ground_score
+    )
 
     return total

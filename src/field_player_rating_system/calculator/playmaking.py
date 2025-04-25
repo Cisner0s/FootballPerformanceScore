@@ -1,7 +1,8 @@
-from field_player_rating_system.config.playmaking_internal_weights import PLAYMAKING_WEIGHTS_BY_ROLE
+from field_player_rating_system.config.playmaking_internal_weights import PLAYMAKING_WEIGHTS_BY_ROLE, \
+    DEFAULT_PLAYMAKING_WEIGHTS
+from field_player_rating_system.utils.log_config import setup_logger
 
-weights = PLAYMAKING_WEIGHTS_BY_ROLE.get(role, DEFAULT_PLAYMAKING_WEIGHTS)
-
+logger = setup_logger('playmaking', 'playmaking.log')
 
 def calculate_pass_volume(stats: dict) -> float:
     """
@@ -49,7 +50,7 @@ def calculate_pass_quality(stats: dict) -> float:
     ...
 
 
-def calculate_playmaking(stats: dict, role:str) -> float:
+def calculate_playmaking(stats: dict, role: str) -> float:
     """
     Combines submetrics related to passing, progression, and creativity.
 
@@ -58,10 +59,16 @@ def calculate_playmaking(stats: dict, role:str) -> float:
     - Progression
     - Pass Quality
     """
+    weights = PLAYMAKING_WEIGHTS_BY_ROLE.get(role, DEFAULT_PLAYMAKING_WEIGHTS)
+
     volume_score = calculate_pass_volume(stats)
     progression_score = calculate_progression(stats)
     quality_score = calculate_pass_quality(stats)
 
-    total = (volume_score + progression_score + quality_score) / 3
+    total = (
+        weights["pass_volume"] * volume_score +
+        weights["progression"] * progression_score +
+        weights["pass_quality"] * quality_score
+    )
 
     return total

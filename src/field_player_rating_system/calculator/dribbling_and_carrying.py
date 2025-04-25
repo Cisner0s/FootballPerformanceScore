@@ -1,7 +1,8 @@
-from field_player_rating_system.config.dribbling_internal_weights import DRIBBLING_WEIGHTS_BY_ROLE
+from field_player_rating_system.config.dribbling_internal_weights import DRIBBLING_WEIGHTS_BY_ROLE, \
+    DEFAULT_DRIBBLING_WEIGHTS
+from field_player_rating_system.utils.log_config import setup_logger
 
-weights = DRIBBLING_WEIGHTS_BY_ROLE.get(role, DEFAULT_DRIBBLING_WEIGHTS)
-
+logger = setup_logger('dribbling_and_carrying', 'dribbling_and_carrying.log')
 
 def calculate_successful_dribbles(stats: dict) -> float:
     """
@@ -49,7 +50,7 @@ def calculate_dribbling_impact(stats: dict) -> float:
     ...
 
 
-def calculate_dribbling_and_carrying(stats: dict, role:str) -> float:
+def calculate_dribbling_and_carrying(stats: dict, role: str) -> float:
     """
     Aggregates metrics related to dribbling and carrying actions.
 
@@ -58,10 +59,16 @@ def calculate_dribbling_and_carrying(stats: dict, role:str) -> float:
     - Carrying Volume
     - Dribbling Impact
     """
+    weights = DRIBBLING_WEIGHTS_BY_ROLE.get(role, DEFAULT_DRIBBLING_WEIGHTS)
+
     dribbles_score = calculate_successful_dribbles(stats)
     carrying_score = calculate_carrying_volume(stats)
     impact_score = calculate_dribbling_impact(stats)
 
-    total = (dribbles_score + carrying_score + impact_score) / 3
+    total = (
+        weights["successful_dribbles"] * dribbles_score +
+        weights["carrying_volume"] * carrying_score +
+        weights["dribbling_impact"] * impact_score
+    )
 
     return total
