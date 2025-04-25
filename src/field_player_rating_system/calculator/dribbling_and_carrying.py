@@ -1,3 +1,8 @@
+from field_player_rating_system.config.dribbling_internal_weights import DRIBBLING_WEIGHTS_BY_ROLE
+
+weights = DRIBBLING_WEIGHTS_BY_ROLE.get(role, DEFAULT_DRIBBLING_WEIGHTS)
+
+
 def calculate_successful_dribbles(stats: dict) -> float:
     """
     Measures how often the player succeeds in dribbling attempts.
@@ -44,7 +49,7 @@ def calculate_dribbling_impact(stats: dict) -> float:
     ...
 
 
-def calculate_dribbling_and_carrying(stats: dict) -> float:
+def calculate_dribbling_and_carrying(stats: dict, role:str) -> float:
     """
     Aggregates metrics related to dribbling and carrying actions.
 

@@ -1,3 +1,8 @@
+from field_player_rating_system.config.playmaking_internal_weights import PLAYMAKING_WEIGHTS_BY_ROLE
+
+weights = PLAYMAKING_WEIGHTS_BY_ROLE.get(role, DEFAULT_PLAYMAKING_WEIGHTS)
+
+
 def calculate_pass_volume(stats: dict) -> float:
     """
     Evaluates total passing volume and activity.
@@ -44,7 +49,7 @@ def calculate_pass_quality(stats: dict) -> float:
     ...
 
 
-def calculate_playmaking(stats: dict) -> float:
+def calculate_playmaking(stats: dict, role:str) -> float:
     """
     Combines submetrics related to passing, progression, and creativity.
 

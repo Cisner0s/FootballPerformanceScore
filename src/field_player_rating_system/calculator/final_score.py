@@ -13,15 +13,16 @@ logger = setup_logger('final_score', 'final_score_field_players.log')
 
 def calculate_field_player_score(stats, role: str):
     """
-    Calculates the final performance score for a field player.
+    Calculates the final performance score for a field player, using role-specific
+    module weights and internal role-aware submetric weights.
 
     Parameters:
     - stats: dict with all raw and auxiliary stats of the player.
-    - role: string identifier of the player's tactical role (must exist in ROLE_WEIGHTS).
+    - role: string identifier of the player's tactical role.
 
     Returns:
     - final_score: float in [0, 1]
-    - scores: dict with individual metric scores
+    - scores: dict with individual module scores
     """
     logger.info(f"Starting field player score calculation for role: {role}")
 
@@ -33,7 +34,7 @@ def calculate_field_player_score(stats, role: str):
 
     def safe(metric_name, func):
         try:
-            score = func(stats)
+            score = func(stats, role) if "role" in func.__code__.co_varnames else func(stats)
             logger.info(f"{metric_name} = {score:.4f}")
             return score
         except Exception as e:
@@ -49,14 +50,13 @@ def calculate_field_player_score(stats, role: str):
         "discipline": safe("discipline", calculate_discipline),
     }
 
-    # Final weighted score aggregation
     final_score = (
         weights["defensive"] * scores["defensive"] +
         weights["offensive"] * scores["offensive"] +
         weights["playmaking"] * scores["playmaking"] +
         weights["dribbling"] * scores["dribbling"] +
         weights["reliability"] * scores["reliability"] +
-        weights["discipline"] * (1 - scores["discipline"])  # penalización
+        weights["discipline"] * (1 - scores["discipline"])  # Penalización
     )
 
     logger.info(f"✅ Final Raw Score for role {role}: {final_score:.4f}")

@@ -1,3 +1,7 @@
+from field_player_rating_system.config.offensive_internal_weights import OFFENSIVE_WEIGHTS_BY_ROLE
+
+weights = OFFENSIVE_WEIGHTS_BY_ROLE.get(role, DEFAULT_OFFENSIVE_WEIGHTS)
+
 def calculate_goals(stats: dict) -> float:
     """
     Evaluates scoring efficiency.
@@ -43,7 +47,7 @@ def calculate_shooting(stats: dict) -> float:
     ...
 
 
-def calculate_offensive_contribution(stats: dict) -> float:
+def calculate_offensive_contribution(stats: dict, role: str) -> float:
     """
     Aggregates all offensive metrics into a single score.
 

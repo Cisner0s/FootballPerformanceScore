@@ -1,3 +1,8 @@
+from field_player_rating_system.config.defensive_internal_weights import DEFENSIVE_WEIGHTS_BY_ROLE
+
+weights = DEFENSIVE_WEIGHTS_BY_ROLE.get(role, DEFAULT_DEFENSIVE_WEIGHTS)
+
+
 def calculate_tackling(stats: dict) -> float:
     """
     Evaluates the tackling capacity.
@@ -91,7 +96,7 @@ def calculate_ground_duels(stats: dict) -> float:
     ...
 
 
-def calculate_defensive_performance(stats: dict) -> float:
+def calculate_defensive_performance(stats: dict, role: str) -> float:
     """
     Aggregates all defensive metrics into a single score.
 
