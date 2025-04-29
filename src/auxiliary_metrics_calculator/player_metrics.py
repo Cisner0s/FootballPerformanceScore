@@ -28,7 +28,7 @@ METRICS_CONFIG = {
         "fetch_func": fetch_combined_dependency,
         "calc_func": calculate_combined_dependency
     },
-        "saving_performance": {
+    "saving_performance": {
         "fetch_func": fetch_saving_performance,
         "calc_func": calculate_saving_performance
     },
