@@ -1,124 +1,283 @@
-
 PLAYMAKING_WEIGHTS_BY_ROLE = {
     "central_defender": {
-        "pass_volume": 0.4, "progression": 0.4, "pass_quality": 0.2
+        "precision": 0.35,
+        "progression": 0.20,
+        "construction": 0.25,
+        "creativity": 0.10,
+        "distribution": 0.10
     },
     "ball_playing_defender": {
-        "pass_volume": 0.3, "progression": 0.4, "pass_quality": 0.3
+        "precision": 0.25,
+        "progression": 0.30,
+        "construction": 0.25,
+        "creativity": 0.10,
+        "distribution": 0.10
     },
     "no_nonsense_center_back": {
-        "pass_volume": 0.5, "progression": 0.3, "pass_quality": 0.2
+        "precision": 0.40,
+        "progression": 0.20,
+        "construction": 0.25,
+        "creativity": 0.05,
+        "distribution": 0.10
     },
     "sweeper": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.30,
+        "progression": 0.30,
+        "construction": 0.20,
+        "creativity": 0.10,
+        "distribution": 0.10
     },
     "full_back": {
-        "pass_volume": 0.3, "progression": 0.4, "pass_quality": 0.3
+        "precision": 0.30,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.15,
+        "distribution": 0.10
     },
     "wing_back": {
-        "pass_volume": 0.25, "progression": 0.4, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.30,
+        "construction": 0.15,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "inverted_wing_back": {
-        "pass_volume": 0.3, "progression": 0.4, "pass_quality": 0.3
+        "precision": 0.25,
+        "progression": 0.30,
+        "construction": 0.15,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "no_nonsense_full_back": {
-        "pass_volume": 0.5, "progression": 0.3, "pass_quality": 0.2
+        "precision": 0.35,
+        "progression": 0.20,
+        "construction": 0.25,
+        "creativity": 0.10,
+        "distribution": 0.10
     },
     "complete_wing_back": {
-        "pass_volume": 0.25, "progression": 0.4, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.30,
+        "construction": 0.20,
+        "creativity": 0.15,
+        "distribution": 0.10
     },
     "defensive_midfielder": {
-        "pass_volume": 0.3, "progression": 0.4, "pass_quality": 0.3
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.25,
+        "creativity": 0.15,
+        "distribution": 0.10
     },
     "anchor_man": {
-        "pass_volume": 0.3, "progression": 0.4, "pass_quality": 0.3
+        "precision": 0.30,
+        "progression": 0.20,
+        "construction": 0.25,
+        "creativity": 0.15,
+        "distribution": 0.10
     },
     "ball_winning_midfielder": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.25,
+        "creativity": 0.15,
+        "distribution": 0.10
     },
     "deep_lying_playmaker": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.20,
+        "progression": 0.30,
+        "construction": 0.25,
+        "creativity": 0.15,
+        "distribution": 0.10
     },
     "half_back": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.25,
+        "creativity": 0.15,
+        "distribution": 0.10
     },
     "regista": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.15,
+        "progression": 0.30,
+        "construction": 0.20,
+        "creativity": 0.25,
+        "distribution": 0.10
     },
     "roaming_playmaker": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.25,
+        "distribution": 0.10
     },
     "segundo_volante": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.25,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "central_midfielder": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "box_to_box_midfielder": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "carrilero": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "mezzala": {
-        "pass_volume": 0.25, "progression": 0.35, "pass_quality": 0.4
+        "precision": 0.20,
+        "progression": 0.30,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "wide_midfielder": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.30,
+        "construction": 0.15,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "inverted_winger": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.15,
+        "creativity": 0.30,
+        "distribution": 0.10
     },
     "wide_playmaker": {
-        "pass_volume": 0.25, "progression": 0.3, "pass_quality": 0.45
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.15,
+        "creativity": 0.30,
+        "distribution": 0.10
     },
     "attacking_midfielder": {
-        "pass_volume": 0.25, "progression": 0.3, "pass_quality": 0.45
+        "precision": 0.20,
+        "progression": 0.20,
+        "construction": 0.15,
+        "creativity": 0.35,
+        "distribution": 0.10
     },
     "shadow_striker": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.20,
+        "progression": 0.20,
+        "construction": 0.15,
+        "creativity": 0.35,
+        "distribution": 0.10
     },
     "advanced_playmaker": {
-        "pass_volume": 0.25, "progression": 0.3, "pass_quality": 0.45
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.15,
+        "creativity": 0.30,
+        "distribution": 0.10
     },
     "trequartista": {
-        "pass_volume": 0.25, "progression": 0.3, "pass_quality": 0.45
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.15,
+        "creativity": 0.30,
+        "distribution": 0.10
     },
     "enganche": {
-        "pass_volume": 0.25, "progression": 0.3, "pass_quality": 0.45
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.15,
+        "creativity": 0.30,
+        "distribution": 0.10
     },
     "raumdeuter": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.15,
+        "creativity": 0.30,
+        "distribution": 0.10
     },
     "winger": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.15,
+        "creativity": 0.30,
+        "distribution": 0.10
     },
     "inside_forward": {
-        "pass_volume": 0.3, "progression": 0.35, "pass_quality": 0.35
+        "precision": 0.20,
+        "progression": 0.25,
+        "construction": 0.15,
+        "creativity": 0.30,
+        "distribution": 0.10
     },
     "defensive_winger": {
-        "pass_volume": 0.35, "progression": 0.35, "pass_quality": 0.3
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "advanced_forward": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "deep_lying_forward": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "target_forward": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "poacher": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.30,
+        "progression": 0.20,
+        "construction": 0.25,
+        "creativity": 0.15,
+        "distribution": 0.10
     },
     "pressing_forward": {
-        "pass_volume": 0.35, "progression": 0.3, "pass_quality": 0.35
+        "precision": 0.25,
+        "progression": 0.25,
+        "construction": 0.20,
+        "creativity": 0.20,
+        "distribution": 0.10
     },
     "false_nine": {
-        "pass_volume": 0.3, "progression": 0.3, "pass_quality": 0.4
+        "precision": 0.20,
+        "progression": 0.20,
+        "construction": 0.20,
+        "creativity": 0.30,
+        "distribution": 0.10
     }
 }
 
 DEFAULT_PLAYMAKING_WEIGHTS = {
-    "pass_volume": 0.33, "progression": 0.33, "pass_quality": 0.34
+    "precision": 0.25,
+    "progression": 0.25,
+    "construction": 0.20,
+    "creativity": 0.20,
+    "distribution": 0.10
 }
