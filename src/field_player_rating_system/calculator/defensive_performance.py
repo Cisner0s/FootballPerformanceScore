@@ -1,3 +1,5 @@
+import math
+
 from field_player_rating_system.config.defensive_internal_weights import DEFENSIVE_WEIGHTS_BY_ROLE, \
     DEFAULT_DEFENSIVE_WEIGHTS
 from field_player_rating_system.config.tackling_field_weights_by_role import (TACKLING_FIELD_WEIGHTS_BY_ROLE,
@@ -103,7 +105,6 @@ def calculate_interceptions(stats: dict, role: str) -> float:
     - normalized_defensive_reading
     - normalized_team_defensive_activity
     - normalized_team_difficulty_index
-    - normalized_defensive_dependency
     """
 
     logger.info(f"--- Calculating Interceptions Score for role: {role} ---")
@@ -113,29 +114,26 @@ def calculate_interceptions(stats: dict, role: str) -> float:
     logger.info(f"Inputs - Interceptions: {interceptions}")
 
     # Base score: simple proportion up to 10 interceptions
-    base_score = min(interceptions / 6, 1)
+    base_score = min(interceptions / 3, 2)
     logger.info(f"Base Interceptions Score (normalized to max 10): {base_score:.4f}")
 
     # Contextual adjustment
     defensive_reading = stats.get("normalized_defensive_reading", 0.5)
     team_def_activity = stats.get("normalized_team_defensive_activity", 0.5)
     team_difficulty = stats.get("normalized_team_difficulty_index", 0.5)
-    defensive_dependency = stats.get("normalized_defensive_dependency", 0.5)
 
     context_factor = (
         defensive_reading +
         team_def_activity +
-        (1 - team_difficulty) +
-        defensive_dependency
-    ) / 4
+        (1 - team_difficulty)
+    ) / 3
 
     # Clamp context factor to a reasonable range
-    context_factor = min(max(context_factor, 0.5), 1.5)
+    context_factor = min(max(context_factor, 0.7), 1.5)
 
     logger.info(f"Auxiliary Metrics - Defensive Reading: {defensive_reading:.4f}, "
                 f"Team Defensive Activity: {team_def_activity:.4f}, "
-                f"Opponent Difficulty: {team_difficulty:.4f}, "
-                f"Defensive Dependency: {defensive_dependency:.4f}")
+                f"Opponent Difficulty: {team_difficulty:.4f}, ")
     logger.info(f"Calculated Context Factor: {context_factor:.4f}")
 
     # Final interception score
@@ -159,7 +157,6 @@ def calculate_blocks(stats: dict, role: str) -> float:
     - match_pressure
     - normalized_team_defensive_activity
     - normalized_avg_shots_conceded
-    - normalized_defensive_dependency
     """
 
     logger.info(f"--- Calculating Blocks Score for role: {role} ---")
@@ -171,7 +168,7 @@ def calculate_blocks(stats: dict, role: str) -> float:
 
     # Base score: weighted blocks normalized to 5
     weighted_blocks = 1.5 * blocked_shots + 1.0 * blocked_passes
-    base_score = min(weighted_blocks / 5, 1)
+    base_score = min(weighted_blocks / 2.5, 2)
     logger.info(f"Weighted Blocks = 1.5*{blocked_shots} + 1.0*{blocked_passes} = {weighted_blocks:.2f}")
     logger.info(f"Base Blocks Score (normalized to 7): {base_score:.4f}")
 
@@ -179,21 +176,18 @@ def calculate_blocks(stats: dict, role: str) -> float:
     match_pressure = stats.get("match_pressure", 1.0)
     team_def_activity = stats.get("normalized_team_defensive_activity", 0.5)
     avg_shots_conceded = stats.get("normalized_avg_shots_conceded", 0.5)
-    defensive_dependency = stats.get("normalized_defensive_dependency", 0.5)
 
     context_factor = (
         match_pressure +
         team_def_activity +
-        (1 - avg_shots_conceded) +
-        defensive_dependency
-    ) / 4
+        (1 - avg_shots_conceded)
+    ) / 3
 
     context_factor = min(max(context_factor, 0.5), 1.5)
 
     logger.info(f"Auxiliary Metrics - Match Pressure: {match_pressure:.4f}, "
                 f"Team Defensive Activity: {team_def_activity:.4f}, "
-                f"Avg Shots Conceded (normalized): {avg_shots_conceded:.4f}, "
-                f"Defensive Dependency: {defensive_dependency:.4f}")
+                f"Avg Shots Conceded (normalized): {avg_shots_conceded:.4f}")
     logger.info(f"Calculated Context Factor: {context_factor:.4f}")
 
     # Final block score
@@ -225,8 +219,8 @@ def calculate_clearances(stats: dict, role: str) -> float:
 
     logger.info(f"Inputs - Total Clearances: {clearances}")
 
-    # Base score: normalized to 8 clearances
-    base_score = min(clearances / 8, 1)
+    # Base score: normalized to 7 clearances
+    base_score = min(clearances / 8, 2)
     logger.info(f"Base Clearances Score (normalized to 10): {base_score:.4f}")
 
     # Contextual adjustment
@@ -291,12 +285,13 @@ def calculate_aerial_duels(stats: dict, role: str) -> float:
     success_rate = min(max(success_rate, 0), 1)
     logger.info(f"Calculated Success Rate: {success_rate:.4f}")
 
-    # Volume factor normalized to 8 duels
-    volume_factor = min(total_duels / 8, 1)
-    logger.info(f"Volume Factor (normalized to 10 duels): {volume_factor:.4f}")
+    # Volume factor (suavizado con log)
+    volume_factor = math.log1p(total_duels) / math.log1p(8)
+    volume_factor = min(volume_factor, 1)
+    logger.info(f"Volume Factor (log-scaled): {volume_factor:.4f}")
 
     # Base score
-    base_score = success_rate * volume_factor
+    base_score = 0.6 * success_rate + 0.4 * volume_factor
     logger.info(f"Base Aerial Duels Score: {base_score:.4f}")
 
     # Contextual adjustment
@@ -353,39 +348,36 @@ def calculate_ground_duels(stats: dict, role: str) -> float:
         success_rate = challenges_won / total_challenges
     else:
         logger.warning("Total ground duels is zero, applying fallback success rate = 0.3")
-        success_rate = 0.3
+        success_rate = 0.45
 
     success_rate = min(max(success_rate, 0), 1)
     logger.info(f"Calculated Success Rate: {success_rate:.4f}")
 
-    # Volume factor normalized to 7 duels
-    volume_factor = min(total_challenges / 7, 1)
-    logger.info(f"Volume Factor (normalized to 9 duels): {volume_factor:.4f}")
+    # Volume factor.
+    volume_factor = min(total_challenges / 1.5, 3)
+    logger.info(f"Volume Factor: {volume_factor:.4f}")
 
     # Base score
-    base_score = success_rate * volume_factor
+    base_score = 0.7 * success_rate + 0.3 * volume_factor
     logger.info(f"Base Ground Duels Score: {base_score:.4f}")
 
     # Contextual adjustment
     normalized_def_activity = stats.get("normalized_team_defensive_activity", 0.5)
     match_intensity = stats.get("match_intensity", 1.0)
-    defensive_dependency = stats.get("normalized_defensive_dependency", 0.5)
 
     context_factor = (
         normalized_def_activity +
-        match_intensity +
-        defensive_dependency
-    ) / 3
+        match_intensity
+    ) / 2
 
     context_factor = min(max(context_factor, 0.5), 1.5)
 
     logger.info(f"Auxiliary Metrics - Normalized Team Defensive Activity: {normalized_def_activity:.4f}, "
-                f"Match Intensity: {match_intensity:.4f}, "
-                f"Defensive Dependency: {defensive_dependency:.4f}")
+                f"Match Intensity: {match_intensity:.4f}")
     logger.info(f"Calculated Context Factor: {context_factor:.4f}")
 
     # Final ground duels score
-    raw_score = base_score * context_factor
+    raw_score = 0.8 * base_score + 0.2 * context_factor
     final_score = min(max(raw_score, 0), 1)
 
     logger.info(f"✅ Final Ground Duels Score: {final_score:.4f}")
@@ -429,9 +421,11 @@ def calculate_defensive_performance(stats: dict, role: str) -> float:
         weights["blocks"] * block_score +
         weights["clearances"] * clearance_score +
         weights["aerial_duels"] * aerial_score +
-        weights["ground_duels"] * ground_score
+        weights["ground_duels"] * ground_score + 0.3
     )
 
-    logger.info(f"✅ Final Defensive Performance Score: {total:.4f}")
+    final_score = min(max(total, 0), 1)
 
-    return total
+    logger.info(f"✅ Final Defensive Performance Score: {final_score:.4f}")
+
+    return final_score

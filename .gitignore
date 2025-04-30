@@ -20,4 +20,4 @@ src/data_extraction/logs/
 src/match_management/app/logs/
 src/auxiliary_metrics_calculator/logs
 src/gk_rating_system/logs/
-
+src/field_player_rating_system/tests/test_defensive_performance/logs/
