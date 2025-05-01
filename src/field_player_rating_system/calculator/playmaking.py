@@ -28,8 +28,8 @@ def calculate_precision_score(stats: dict) -> float:
     # Get base completion percentage (default to 0 if None)
     completion_pct = stats.get("pass_completion_pct") or 0
 
-    # Normalize: 0 if <65%, 1 if >=85%
-    precision_score = max((completion_pct - 65) / 20, 0)
+    # Normalize: 0 if <55%, 1 if >=95%
+    precision_score = max((completion_pct - 55) / 40, 0)
 
     # Failure penalty based on missed and blocked passes
     attempted = stats.get("passes_attempted") or 0
@@ -183,7 +183,7 @@ def calculate_creativity_score(stats: dict) -> float:
     xAG = stats.get("expected_assists") or 0
 
     # Normalize key passes and xAG to elite benchmarks
-    key_pass_score = min(key_passes / 4, 1.0)         # 4 or more = top performance
+    key_pass_score = min(key_passes / 3, 1.0)         # 4 or more = top performance
     xAG_score = min(xAG / 0.7, 1.0)                   # 0.7 xAG in un partido = élite
 
     base_score = 0.6 * key_pass_score + 0.4 * xAG_score
@@ -226,7 +226,7 @@ def calculate_distribution_score(stats: dict) -> float:
 
     # Combined offensive intent
     total = switches + crosses + through_balls
-    base_score = min(log1p(total) / log1p(10), 1.0)  # log scale, 10 = top
+    base_score = min(log1p(total) / log1p(7), 1.0)  # log scale, 10 = top
 
     # Context: high difficulty and pressure increase merit
     difficulty = stats.get("normalized_team_difficulty_index", 0.5)

@@ -1,7 +1,7 @@
 PLAYMAKING_WEIGHTS_BY_ROLE = {
     "central_defender": {
-        "precision": 0.35,
-        "progression": 0.20,
+        "precision": 0.30,
+        "progression": 0.25,
         "construction": 0.25,
         "creativity": 0.10,
         "distribution": 0.10
@@ -168,8 +168,8 @@ PLAYMAKING_WEIGHTS_BY_ROLE = {
         "distribution": 0.10
     },
     "attacking_midfielder": {
-        "precision": 0.20,
-        "progression": 0.20,
+        "precision": 0.10,
+        "progression": 0.30,
         "construction": 0.15,
         "creativity": 0.35,
         "distribution": 0.10
@@ -231,44 +231,49 @@ PLAYMAKING_WEIGHTS_BY_ROLE = {
         "distribution": 0.10
     },
     "advanced_forward": {
-        "precision": 0.25,
-        "progression": 0.25,
+        "precision": 0.30,
+        "progression": 0.20,
         "construction": 0.20,
         "creativity": 0.20,
         "distribution": 0.10
     },
+
     "deep_lying_forward": {
         "precision": 0.25,
         "progression": 0.25,
         "construction": 0.20,
-        "creativity": 0.20,
-        "distribution": 0.10
+        "creativity": 0.25,
+        "distribution": 0.05
     },
+
     "target_forward": {
-        "precision": 0.25,
+        "precision": 0.35,
+        "progression": 0.25,
+        "construction": 0.25,
+        "creativity": 0.10,
+        "distribution": 0.05
+    },
+
+    "poacher": {
+        "precision": 0.50,
+        "progression": 0.20,
+        "construction": 0.20,
+        "creativity": 0.07,
+        "distribution": 0.03
+    },
+
+    "pressing_forward": {
+        "precision": 0.30,
         "progression": 0.25,
         "construction": 0.20,
-        "creativity": 0.20,
-        "distribution": 0.10
-    },
-    "poacher": {
-        "precision": 0.30,
-        "progression": 0.20,
-        "construction": 0.25,
         "creativity": 0.15,
         "distribution": 0.10
     },
-    "pressing_forward": {
-        "precision": 0.25,
-        "progression": 0.25,
-        "construction": 0.20,
-        "creativity": 0.20,
-        "distribution": 0.10
-    },
+
     "false_nine": {
-        "precision": 0.20,
+        "precision": 0.10,
         "progression": 0.20,
-        "construction": 0.20,
+        "construction": 0.30,
         "creativity": 0.30,
         "distribution": 0.10
     }
