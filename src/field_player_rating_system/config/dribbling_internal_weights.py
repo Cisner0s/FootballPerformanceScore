@@ -1,124 +1,63 @@
-
-DRIBBLING_WEIGHTS_BY_ROLE = {
-    "central_defender": {
-        "successful_dribbles": 0.2, "carrying_volume": 0.3, "dribbling_impact": 0.5
-    },
-    "ball_playing_defender": {
-        "successful_dribbles": 0.25, "carrying_volume": 0.35, "dribbling_impact": 0.4
-    },
-    "no_nonsense_center_back": {
-        "successful_dribbles": 0.1, "carrying_volume": 0.2, "dribbling_impact": 0.7
-    },
-    "sweeper": {
-        "successful_dribbles": 0.2, "carrying_volume": 0.3, "dribbling_impact": 0.5
-    },
-    "full_back": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.3, "dribbling_impact": 0.4
-    },
-    "wing_back": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.35, "dribbling_impact": 0.3
-    },
-    "inverted_wing_back": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.35, "dribbling_impact": 0.3
-    },
-    "no_nonsense_full_back": {
-        "successful_dribbles": 0.1, "carrying_volume": 0.2, "dribbling_impact": 0.7
-    },
-    "complete_wing_back": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.35, "dribbling_impact": 0.3
-    },
-    "defensive_midfielder": {
-        "successful_dribbles": 0.25, "carrying_volume": 0.35, "dribbling_impact": 0.4
-    },
-    "anchor_man": {
-        "successful_dribbles": 0.2, "carrying_volume": 0.3, "dribbling_impact": 0.5
-    },
-    "ball_winning_midfielder": {
-        "successful_dribbles": 0.2, "carrying_volume": 0.3, "dribbling_impact": 0.5
-    },
-    "deep_lying_playmaker": {
-        "successful_dribbles": 0.25, "carrying_volume": 0.3, "dribbling_impact": 0.45
-    },
-    "half_back": {
-        "successful_dribbles": 0.25, "carrying_volume": 0.3, "dribbling_impact": 0.45
-    },
-    "regista": {
-        "successful_dribbles": 0.25, "carrying_volume": 0.3, "dribbling_impact": 0.45
-    },
-    "roaming_playmaker": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "segundo_volante": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "central_midfielder": {
-        "successful_dribbles": 0.25, "carrying_volume": 0.35, "dribbling_impact": 0.4
-    },
-    "box_to_box_midfielder": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "carrilero": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "mezzala": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.35, "dribbling_impact": 0.3
-    },
-    "wide_midfielder": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.35, "dribbling_impact": 0.3
-    },
-    "inverted_winger": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.35, "dribbling_impact": 0.3
-    },
-    "wide_playmaker": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "attacking_midfielder": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "shadow_striker": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.3, "dribbling_impact": 0.4
-    },
-    "advanced_playmaker": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "trequartista": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "enganche": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "raumdeuter": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.3, "dribbling_impact": 0.35
-    },
-    "winger": {
-        "successful_dribbles": 0.4, "carrying_volume": 0.35, "dribbling_impact": 0.25
-    },
-    "inside_forward": {
-        "successful_dribbles": 0.4, "carrying_volume": 0.35, "dribbling_impact": 0.25
-    },
-    "defensive_winger": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.35, "dribbling_impact": 0.3
-    },
-    "advanced_forward": {
-        "successful_dribbles": 0.35, "carrying_volume": 0.3, "dribbling_impact": 0.35
-    },
-    "deep_lying_forward": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    },
-    "target_forward": {
-        "successful_dribbles": 0.25, "carrying_volume": 0.3, "dribbling_impact": 0.45
-    },
-    "poacher": {
-        "successful_dribbles": 0.25, "carrying_volume": 0.3, "dribbling_impact": 0.45
-    },
-    "pressing_forward": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.3, "dribbling_impact": 0.4
-    },
-    "false_nine": {
-        "successful_dribbles": 0.3, "carrying_volume": 0.35, "dribbling_impact": 0.35
-    }
+DEFAULT_DRIBBLING_WEIGHTS = {
+    "dribbling_success": 0.25,
+    "carrying_quality": 0.35,
+    "dribbling_impact": 0.25,
+    "possession_risk": 0.15
 }
 
-DEFAULT_DRIBBLING_WEIGHTS = {
-    "successful_dribbles": 0.33, "carrying_volume": 0.33, "dribbling_impact": 0.34
+DRIBBLING_WEIGHTS_BY_ROLE = {
+    # Defensive Roles
+    "central_defender": {"dribbling_success": 0.2, "carrying_quality": 0.45, "dribbling_impact": 0.2, "possession_risk": 0.15},
+    "ball_playing_defender": {"dribbling_success": 0.25, "carrying_quality": 0.5, "dribbling_impact": 0.15, "possession_risk": 0.1},
+    "no_nonsense_center_back": {"dribbling_success": 0.2, "carrying_quality": 0.5, "dribbling_impact": 0.1, "possession_risk": 0.2},
+    "sweeper": {"dribbling_success": 0.25, "carrying_quality": 0.4, "dribbling_impact": 0.25, "possession_risk": 0.1},
+
+    # Full Backs
+    "full_back": {"dribbling_success": 0.3, "carrying_quality": 0.45, "dribbling_impact": 0.15, "possession_risk": 0.1},
+    "wing_back": {"dribbling_success": 0.35, "carrying_quality": 0.4, "dribbling_impact": 0.2, "possession_risk": 0.05},
+    "inverted_wing_back": {"dribbling_success": 0.3, "carrying_quality": 0.35, "dribbling_impact": 0.3, "possession_risk": 0.05},
+    "no_nonsense_full_back": {"dribbling_success": 0.2, "carrying_quality": 0.45, "dribbling_impact": 0.15, "possession_risk": 0.2},
+    "complete_wing_back": {"dribbling_success": 0.35, "carrying_quality": 0.4, "dribbling_impact": 0.2, "possession_risk": 0.05},
+
+    # Defensive Midfielders
+    "defensive_midfielder": {"dribbling_success": 0.25, "carrying_quality": 0.4, "dribbling_impact": 0.25, "possession_risk": 0.1},
+    "anchor_man": {"dribbling_success": 0.2, "carrying_quality": 0.45, "dribbling_impact": 0.2, "possession_risk": 0.15},
+    "ball_winning_midfielder": {"dribbling_success": 0.25, "carrying_quality": 0.35, "dribbling_impact": 0.25, "possession_risk": 0.15},
+
+    # Playmakers and Advanced Midfielders
+    "deep_lying_playmaker": {"dribbling_success": 0.25, "carrying_quality": 0.4, "dribbling_impact": 0.25, "possession_risk": 0.1},
+    "regista": {"dribbling_success": 0.25, "carrying_quality": 0.4, "dribbling_impact": 0.25, "possession_risk": 0.1},
+    "half_back": {"dribbling_success": 0.25, "carrying_quality": 0.4, "dribbling_impact": 0.25, "possession_risk": 0.1},
+    "roaming_playmaker": {"dribbling_success": 0.35, "carrying_quality": 0.35, "dribbling_impact": 0.25, "possession_risk": 0.05},
+    "segundo_volante": {"dribbling_success": 0.35, "carrying_quality": 0.3, "dribbling_impact": 0.25, "possession_risk": 0.1},
+
+    # Central Midfield
+    "central_midfielder": {"dribbling_success": 0.3, "carrying_quality": 0.35, "dribbling_impact": 0.25, "possession_risk": 0.1},
+    "box_to_box_midfielder": {"dribbling_success": 0.35, "carrying_quality": 0.35, "dribbling_impact": 0.2, "possession_risk": 0.1},
+    "carrilero": {"dribbling_success": 0.25, "carrying_quality": 0.45, "dribbling_impact": 0.2, "possession_risk": 0.1},
+    "mezzala": {"dribbling_success": 0.35, "carrying_quality": 0.3, "dribbling_impact": 0.3, "possession_risk": 0.05},
+
+    # Wingers
+    "wide_midfielder": {"dribbling_success": 0.3, "carrying_quality": 0.35, "dribbling_impact": 0.25, "possession_risk": 0.1},
+    "inverted_winger": {"dribbling_success": 0.3, "carrying_quality": 0.3, "dribbling_impact": 0.35, "possession_risk": 0.05},
+    "wide_playmaker": {"dribbling_success": 0.3, "carrying_quality": 0.3, "dribbling_impact": 0.35, "possession_risk": 0.05},
+    "winger": {"dribbling_success": 0.4, "carrying_quality": 0.35, "dribbling_impact": 0.2, "possession_risk": 0.05},
+
+    # Attacking Midfield
+    "attacking_midfielder": {"dribbling_success": 0.3, "carrying_quality": 0.3, "dribbling_impact": 0.3, "possession_risk": 0.1},
+    "shadow_striker": {"dribbling_success": 0.3, "carrying_quality": 0.25, "dribbling_impact": 0.35, "possession_risk": 0.1},
+    "advanced_playmaker": {"dribbling_success": 0.3, "carrying_quality": 0.3, "dribbling_impact": 0.3, "possession_risk": 0.1},
+    "trequartista": {"dribbling_success": 0.35, "carrying_quality": 0.25, "dribbling_impact": 0.35, "possession_risk": 0.05},
+    "enganche": {"dribbling_success": 0.3, "carrying_quality": 0.3, "dribbling_impact": 0.3, "possession_risk": 0.1},
+
+    # Forwards
+    "raumdeuter": {"dribbling_success": 0.25, "carrying_quality": 0.2, "dribbling_impact": 0.45, "possession_risk": 0.1},
+    "inside_forward": {"dribbling_success": 0.3, "carrying_quality": 0.25, "dribbling_impact": 0.35, "possession_risk": 0.1},
+    "defensive_winger": {"dribbling_success": 0.25, "carrying_quality": 0.25, "dribbling_impact": 0.25, "possession_risk": 0.25},
+    "advanced_forward": {"dribbling_success": 0.35, "carrying_quality": 0.25, "dribbling_impact": 0.3, "possession_risk": 0.1},
+    "deep_lying_forward": {"dribbling_success": 0.3, "carrying_quality": 0.3, "dribbling_impact": 0.3, "possession_risk": 0.1},
+    "target_forward": {"dribbling_success": 0.25, "carrying_quality": 0.25, "dribbling_impact": 0.3, "possession_risk": 0.2},
+    "poacher": {"dribbling_success": 0.4, "carrying_quality": 0.3, "dribbling_impact": 0.25, "possession_risk": 0.05},
+    "pressing_forward": {"dribbling_success": 0.3, "carrying_quality": 0.3, "dribbling_impact": 0.25, "possession_risk": 0.15},
+    "false_nine": {"dribbling_success": 0.3, "carrying_quality": 0.3, "dribbling_impact": 0.3, "possession_risk": 0.1}
 }

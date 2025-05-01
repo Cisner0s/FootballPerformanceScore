@@ -25,3 +25,4 @@ src/field_player_rating_system/tests/test_discipline/logs/
 src/field_player_rating_system/tests/test_reliablity/logs/
 src/field_player_rating_system/tests/test_offensive_contribution/logs/
 src/field_player_rating_system/tests/test_playmaking/logs/
+src/field_player_rating_system/tests/test_dribbling_and_carrying/logs/
