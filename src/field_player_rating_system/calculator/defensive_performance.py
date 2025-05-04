@@ -37,11 +37,11 @@ def calculate_tackling(stats: dict, role: str) -> float:
     w_mid = field_weights["middle_3rd"]
     w_att = field_weights["attacking_3rd"]
 
-    tackles_total = stats.get("tackles", 0)
-    tackles_won = stats.get("tackles_won", 0)
-    tackles_def_3rd = stats.get("tackles_def_3rd", 0)
-    tackles_mid_3rd = stats.get("tackles_mid_3rd", 0)
-    tackles_att_3rd = stats.get("tackles_att_3rd", 0)
+    tackles_total = stats.get("tackles", 0) or 0
+    tackles_won = stats.get("tackles_won", 0) or 0
+    tackles_def_3rd = stats.get("tackles_def_3rd", 0) or 0
+    tackles_mid_3rd = stats.get("tackles_mid_3rd", 0) or 0
+    tackles_att_3rd = stats.get("tackles_att_3rd", 0) or 0
 
     logger.info(f"Inputs - Total Tackles: {tackles_total}, Tackles Won: {tackles_won}, "
                 f"Def 3rd: {tackles_def_3rd}, Mid 3rd: {tackles_mid_3rd}, Att 3rd: {tackles_att_3rd}")
@@ -76,9 +76,9 @@ def calculate_tackling(stats: dict, role: str) -> float:
     base_score = 0.6 * success_rate + 0.2 * weighted_sector_score + 0.2 * volume_factor
     logger.info(f"Base Score before context adjustment: {base_score:.4f}")
 
-    team_def_activity = stats.get("normalized_team_defensive_activity", 0.5)
-    team_difficulty = stats.get("normalized_team_difficulty_index", 0.5)
-    match_intensity = stats.get("match_intensity", 1.0)
+    team_def_activity = stats.get("normalized_team_defensive_activity", 0.5) or 0
+    team_difficulty = stats.get("normalized_team_difficulty_index", 0.5) or 0
+    match_intensity = stats.get("match_intensity", 1.0) or 0
 
     context_factor = (team_def_activity + (1 - team_difficulty) + match_intensity) / 3
     context_factor = 1 + 0.2 * (context_factor - 1)
@@ -109,7 +109,7 @@ def calculate_interceptions(stats: dict, role: str) -> float:
 
     logger.info(f"--- Calculating Interceptions Score for role: {role} ---")
 
-    interceptions = stats.get("interceptions", 0)
+    interceptions = stats.get("interceptions", 0) or 0
 
     logger.info(f"Inputs - Interceptions: {interceptions}")
 
@@ -118,9 +118,9 @@ def calculate_interceptions(stats: dict, role: str) -> float:
     logger.info(f"Base Interceptions Score (normalized to max 10): {base_score:.4f}")
 
     # Contextual adjustment
-    defensive_reading = stats.get("normalized_defensive_reading", 0.5)
-    team_def_activity = stats.get("normalized_team_defensive_activity", 0.5)
-    team_difficulty = stats.get("normalized_team_difficulty_index", 0.5)
+    defensive_reading = stats.get("normalized_defensive_reading", 0.5) or 0
+    team_def_activity = stats.get("normalized_team_defensive_activity", 0.5) or 0
+    team_difficulty = stats.get("normalized_team_difficulty_index", 0.5) or 0
 
     context_factor = (
         defensive_reading +
@@ -161,8 +161,8 @@ def calculate_blocks(stats: dict, role: str) -> float:
 
     logger.info(f"--- Calculating Blocks Score for role: {role} ---")
 
-    blocked_shots = stats.get("blocked_shots", 0)
-    blocked_passes = stats.get("blocked_passes", 0)
+    blocked_shots = stats.get("blocked_shots", 0) or 0
+    blocked_passes = stats.get("blocked_passes", 0) or 0
 
     logger.info(f"Inputs - Blocked Shots: {blocked_shots}, Blocked Passes: {blocked_passes}")
 
@@ -173,9 +173,9 @@ def calculate_blocks(stats: dict, role: str) -> float:
     logger.info(f"Base Blocks Score (normalized to 7): {base_score:.4f}")
 
     # Contextual adjustment
-    match_pressure = stats.get("match_pressure", 1.0)
-    team_def_activity = stats.get("normalized_team_defensive_activity", 0.5)
-    avg_shots_conceded = stats.get("normalized_avg_shots_conceded", 0.5)
+    match_pressure = stats.get("match_pressure", 1.0) or 0
+    team_def_activity = stats.get("normalized_team_defensive_activity", 0.5) or 0
+    avg_shots_conceded = stats.get("normalized_avg_shots_conceded", 0.5) or 0
 
     context_factor = (
         match_pressure +
@@ -215,7 +215,7 @@ def calculate_clearances(stats: dict, role: str) -> float:
 
     logger.info(f"--- Calculating Clearances Score for role: {role} ---")
 
-    clearances = stats.get("clearances", 0)
+    clearances = stats.get("clearances", 0) or 0
 
     logger.info(f"Inputs - Total Clearances: {clearances}")
 
@@ -224,10 +224,10 @@ def calculate_clearances(stats: dict, role: str) -> float:
     logger.info(f"Base Clearances Score (normalized to 10): {base_score:.4f}")
 
     # Contextual adjustment
-    normalized_def_activity = stats.get("normalized_team_defensive_activity", 0.5)
-    team_difficulty = stats.get("normalized_team_difficulty_index", 0.5)
-    match_intensity = stats.get("match_intensity", 1.0)
-    raw_def_activity = stats.get("team_defensive_activity", 0.5)
+    normalized_def_activity = stats.get("normalized_team_defensive_activity", 0.5) or 0
+    team_difficulty = stats.get("normalized_team_difficulty_index", 0.5) or 0
+    match_intensity = stats.get("match_intensity", 1.0) or 0
+    raw_def_activity = stats.get("team_defensive_activity", 0.5) or 0
 
     context_factor = (
         normalized_def_activity +
@@ -269,8 +269,8 @@ def calculate_aerial_duels(stats: dict, role: str) -> float:
 
     logger.info(f"--- Calculating Aerial Duels Score for role: {role} ---")
 
-    aerials_won = stats.get("aerials_won", 0)
-    aerials_lost = stats.get("aerials_lost", 0)
+    aerials_won = stats.get("aerials_won", 0) or 0
+    aerials_lost = stats.get("aerials_lost", 0) or 0
     total_duels = aerials_won + aerials_lost
 
     logger.info(f"Inputs - Aerials Won: {aerials_won}, Aerials Lost: {aerials_lost}, Total Duels: {total_duels}")
@@ -295,9 +295,9 @@ def calculate_aerial_duels(stats: dict, role: str) -> float:
     logger.info(f"Base Aerial Duels Score: {base_score:.4f}")
 
     # Contextual adjustment
-    aerial_dominance = stats.get("normalized_aerial_dominance", 0.5)
-    team_difficulty = stats.get("normalized_team_difficulty_index", 0.5)
-    match_intensity = stats.get("match_intensity", 1.0)
+    aerial_dominance = stats.get("normalized_aerial_dominance", 0.5) or 0
+    team_difficulty = stats.get("normalized_team_difficulty_index", 0.5) or 0
+    match_intensity = stats.get("match_intensity", 1.0) or 0
 
     context_factor = (
         aerial_dominance +
@@ -337,8 +337,8 @@ def calculate_ground_duels(stats: dict, role: str) -> float:
 
     logger.info(f"--- Calculating Ground Duels Score for role: {role} ---")
 
-    challenges_won = stats.get("challenges_won", 0)
-    challenges_lost = stats.get("challenges_lost", 0)
+    challenges_won = stats.get("challenges_won", 0) or 0
+    challenges_lost = stats.get("challenges_lost", 0) or 0
     total_challenges = challenges_won + challenges_lost
 
     logger.info(f"Inputs - Challenges Won: {challenges_won}, Challenges Lost: {challenges_lost}, Total Challenges: {total_challenges}")
@@ -362,8 +362,8 @@ def calculate_ground_duels(stats: dict, role: str) -> float:
     logger.info(f"Base Ground Duels Score: {base_score:.4f}")
 
     # Contextual adjustment
-    normalized_def_activity = stats.get("normalized_team_defensive_activity", 0.5)
-    match_intensity = stats.get("match_intensity", 1.0)
+    normalized_def_activity = stats.get("normalized_team_defensive_activity", 0.5) or 0
+    match_intensity = stats.get("match_intensity", 1.0) or 0
 
     context_factor = (
         normalized_def_activity +

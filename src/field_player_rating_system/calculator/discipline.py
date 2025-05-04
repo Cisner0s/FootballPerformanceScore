@@ -18,9 +18,9 @@ def calculate_indiscipline_penalty(stats, role, max_indiscipline_reference=10):
     weights = DISCIPLINE_WEIGHTS_BY_ROLE.get(role, DEFAULT_DISCIPLINE_WEIGHTS)
     max_indiscipline = weights.get("max_indiscipline_reference", max_indiscipline_reference)
 
-    yellow_cards = stats.get("yellow_cards", 0)
-    red_cards = stats.get("red_cards", 0)
-    fouls_committed = stats.get("fouls_committed", 0)
+    yellow_cards = stats.get("yellow_cards", 0) or 0
+    red_cards = stats.get("red_cards", 0) or 0
+    fouls_committed = stats.get("fouls_committed", 0) or 0
 
     alpha_y = weights["yellow_card_weight"]
     alpha_r = weights["red_card_weight"]
@@ -42,7 +42,7 @@ def calculate_discipline(stats, role, wbase=1.0, max_indiscipline_reference=10):
     """
     logger.info(f"Calculating discipline score for role: {role}")
     indiscipline_penalty = calculate_indiscipline_penalty(stats, role, max_indiscipline_reference)
-    match_intensity = stats.get("match_intensity", 1)
+    match_intensity = stats.get("match_intensity", 1) or 0
     intensity_adjustment = 1 + (1 - match_intensity)
     adjusted_penalty = indiscipline_penalty * intensity_adjustment
 

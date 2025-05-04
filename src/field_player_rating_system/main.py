@@ -1,5 +1,6 @@
 from decimal import Decimal
 import numpy as np
+import pandas as pd
 
 from field_player_rating_system.data.fp_data_fetcher import (
     fetch_all_matches,
@@ -15,6 +16,7 @@ from field_player_rating_system.utils.log_config import setup_logger
 
 logger = setup_logger('main', 'main_field_players.log')
 
+ROLE_NAME_MAP = {idx + 3: role for idx, role in enumerate(ROLE_WEIGHTS.keys())}
 ROLE_ID_MAP = {role: idx + 3 for idx, role in enumerate(ROLE_WEIGHTS.keys())}
 
 def process_field_player_ratings():
@@ -31,6 +33,13 @@ def process_field_player_ratings():
 
             logger.info(f"Fetching stats for player {player_id} in match {match_id}...")
             stats = fetch_field_player_stats(player_id, match_id)
+
+            """
+            df = pd.DataFrame([stats])
+            with pd.option_context('display.max_rows', None, 'display.max_columns', None):
+                print(df.T)
+            """
+
             for k, v in stats.items():
                 if isinstance(v, Decimal):
                     stats[k] = float(v)
@@ -41,11 +50,13 @@ def process_field_player_ratings():
             roles_to_calculate = set()
             for position in positions:
                 possible_roles = fetch_roles_for_position(position)
-                for role in possible_roles:
-                    if role in ROLE_WEIGHTS:
-                        roles_to_calculate.add(role)
+                for role_id in possible_roles:
+                    role_name = ROLE_NAME_MAP.get(role_id)
+                    if role_name in ROLE_WEIGHTS:
+                        roles_to_calculate.add(role_name)
                     else:
-                        logger.warning(f"Role '{role}' from position '{position}' is not defined in ROLE_WEIGHTS.")
+                        logger.warning(
+                            f"Role ID '{role_id}' from position '{position}' is not defined in ROLE_WEIGHTS.")
 
             logger.info(f"Roles to calculate for player {player_id}: {roles_to_calculate}")
 
