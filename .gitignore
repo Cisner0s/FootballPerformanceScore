@@ -28,3 +28,7 @@ src/field_player_rating_system/tests/test_playmaking/logs/
 src/field_player_rating_system/tests/test_dribbling_and_carrying/logs/
 src/field_player_rating_system/logs/
 src/field_player_rating_system/tests/test_final_score/logs/
+
+# Ignorar venv
+
+web/backend/venv/
