@@ -1,7 +1,17 @@
-mysql-connector-python==9.1.0
+# --- Scraping y procesamiento de datos ---
 requests==2.32.0
 beautifulsoup4==4.12.2
 pandas==2.2.3
 rich
 PyQt5
-pymysql
+pymysql==1.1.0
+
+# --- Conectores y ORMs ---
+mysql-connector-python==9.1.0
+SQLAlchemy==2.0.30
+
+# --- Backend API ---
+fastapi==0.115.0
+uvicorn==0.34.0
+python-dotenv==1.0.1
+pydantic==2.11.1

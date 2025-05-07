@@ -14,7 +14,7 @@ DB_CONFIG = {
     "port": int(os.getenv("DB_PORT", 3306)),
     "user": os.getenv("DB_USER", "root"),
     "password": os.getenv("DB_PASSWORD", ""),
-    "database": os.getenv("DB_NAME", "football_performance_score_database"),
+    "database": os.getenv("DB_NAME", "football_performance_database"),
 }
 
 # Initialize a global connection pool

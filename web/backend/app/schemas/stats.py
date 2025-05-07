@@ -1,0 +1,125 @@
+from pydantic import BaseModel
+from datetime import datetime
+
+class StatsBase(BaseModel):
+    stats_id: int
+    player_id: int
+    match_id: int
+    jersey_number: int
+    minutes_played: int
+    goals: int
+    assists: int
+    yellow_cards: int
+    red_cards: int
+    created_at: datetime
+
+class StatsDefensiveActionsBase(BaseModel):
+    stats_defensive_actions_id: int
+    stats_id: int
+    tackles: int
+    tackles_won: int
+    tackles_def_3rd: int
+    tackles_mid_3rd: int
+    tackles_att_3rd: int
+    challenge_won: int
+    challenges: int
+    challenge_tackles_pct: float
+    challenges_lost: int
+    blocks: int
+    blocked_shots: int
+    blocked_passes: int
+    interceptions: int
+    tackles_interceptions: int
+    clearances: int
+    errors: int
+
+class StatsMiscellaneousBase(BaseModel):
+    stats_miscellaneous_id: int
+    stats_id: int
+    cards_yellow_red: int
+    fouls_committed: int
+    fouls_drawn: int
+    offsides: int
+    penalty_kicks_won: int
+    penalty_kicks_conceded: int
+    own_goals: int
+    ball_recoveries: int
+    aerials_won: int
+    aerials_lost: int
+    aerials_won_pct: float
+
+class StatsPassingBase(BaseModel):
+    stats_passing_id: int
+    stats_id: int
+    pass_completion_pct: float
+    passes_total_distance: int
+    passes_progressive_distance: int
+    passes_completed_short: int
+    passes_attempted_short: int
+    pass_completion_pct_short: float
+    passes_completed_medium: int
+    passes_attempted_medium: int
+    pass_completion_pct_medium: float
+    passes_completed_long: int
+    passes_attempted_long: int
+    pass_completion_pct_long: float
+    expected_assisted_goals: float
+    expected_assists: float
+    key_passes: int
+    passes_into_final_third: int
+    passes_into_penalty_area: int
+    crosses_into_penalty_area: int
+    progressive_passes: int
+    passes_completed: int
+    passes_attempted: int
+
+class StatsPassTypesBase(BaseModel):
+    stats_pass_types_id: int
+    stats_id: int
+    passes_live: int
+    passes_dead: int
+    passes_free_kicks: int
+    through_balls: int
+    passes_switches: int
+    crosses: int
+    throw_ins: int
+    corner_kicks: int
+    corner_kicks_in: int
+    corner_kicks_out: int
+    corner_kicks_straight: int
+    passes_completed: int
+    passes_offside: int
+    passes_blocked: int
+
+class StatsPossessionBase(BaseModel):
+    stats_possession_id: int
+    stats_id: int
+    touches: int
+    touches_def_pen_area: int
+    touches_def_3rd: int
+    touches_mid_3rd: int
+    touches_att_3rd: int
+    touches_att_pen_area: int
+    touches_live_ball: int
+    dribbles: int
+    dribbles_completed: int
+    dribbles_success_pct: float
+    dribbled_past: int
+    nutmegs: int
+    carries: int
+    carries_total_distance: int
+    carries_progressive_distance: int
+    progressive_carries: int
+    carries_into_final_third: int
+    carries_into_penalty_area: int
+    miscontrols: int
+    dispossessed: int
+    pass_targets: int
+    passes_received: int
+    passes_received_pct: float
+
+class StatsSummaryBase(BaseModel):
+    stats_summary_id: int
+    stats_id: int
+    rating: float
+    created_at: datetime

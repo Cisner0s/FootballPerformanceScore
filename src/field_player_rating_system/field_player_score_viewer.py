@@ -38,7 +38,7 @@ def connect_to_db():
     return mysql.connector.connect(
         host="localhost",
         user="root",
-        database="football_performance_score_database"
+        database="football_performance_database"
     )
 
 @contextmanager
