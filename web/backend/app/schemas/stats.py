@@ -1,3 +1,4 @@
+from typing import Optional
 from pydantic import BaseModel
 from datetime import datetime
 
@@ -121,5 +122,12 @@ class StatsPossessionBase(BaseModel):
 class StatsSummaryBase(BaseModel):
     stats_summary_id: int
     stats_id: int
-    rating: float
-    created_at: datetime
+    penalties_scored: Optional[int]
+    penalties_attempted: Optional[int]
+    shots: Optional[int]
+    shots_on_target: Optional[int]
+    xG: Optional[float]
+    npxG: Optional[float]
+    shot_creating_actions: Optional[int]
+    goal_creating_actions: Optional[int]
+    

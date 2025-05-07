@@ -11,3 +11,4 @@ class PlayersBase(BaseModel):
     birth_date: str
     image_path: str
     created_at: datetime
+
