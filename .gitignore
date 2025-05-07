@@ -31,7 +31,7 @@ src/field_player_rating_system/tests/test_final_score/logs/
 
 # Ignorar venv
 
-web/backend/venv/
+venv/*
 
 # Ignorar archivos privados 
 
