@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Float, Text, DateTime, ForeignKey
+from sqlalchemy import Column, Date, Integer, String, Float, Text, DateTime, ForeignKey
 from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
@@ -132,7 +132,7 @@ class Players(Base):
     first_name = Column(String)
     last_name = Column(String)
     nationality = Column(String)
-    birth_date = Column(String)
+    birth_date = Column(Date)
     image_path = Column(String)
     created_at = Column(DateTime)
 

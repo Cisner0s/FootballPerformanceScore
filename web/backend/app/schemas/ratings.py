@@ -14,6 +14,10 @@ class FieldPlayerRatingsBase(BaseModel):
     discipline: float
     created_at: datetime
 
+    model_config = {
+        "from_attributes": True
+    }
+
 class GoalkeeperRatingsBase(BaseModel):
     player_id: int
     role_id: int
@@ -26,3 +30,7 @@ class GoalkeeperRatingsBase(BaseModel):
     discipline: str
     offensive_participation: str
     created_at: datetime
+
+    model_config = {
+        "from_attributes": True
+    }

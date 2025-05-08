@@ -1,29 +1,34 @@
 from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
 
 class GoalkeeperStatsBase(BaseModel):
     goalkeeper_stats_id: int
     player_id: int
     match_id: int
-    minutes_played: int
-    gk_shots_on_target_against: int
-    gk_goals_against: int
-    gk_saves: int
-    gk_save_pct: float
-    gk_psxg: float
-    gk_passes_completed_launched: int
-    gk_passes_launched: int
-    gk_passes_pct_launched: float
-    gk_passes: int
-    gk_passes_throws: int
-    gk_pct_passes_launched: float
-    gk_passes_length_avg: float
-    gk_goal_kicks: int
-    gk_pct_goal_kicks_launched: float
-    gk_goal_kick_length_avg: float
-    gk_crosses: int
-    gk_crosses_stopped: int
-    gk_crosses_stopped_pct: float
-    gk_def_actions_outside_pen_area: int
-    gk_avg_distance_def_actions: float
-    created_at: datetime
+    minutes_played: Optional[int] = None
+    gk_shots_on_target_against: Optional[int] = None
+    gk_goals_against: Optional[int] = None
+    gk_saves: Optional[int] = None
+    gk_save_pct: Optional[float] = None
+    gk_psxg: Optional[float] = None
+    gk_passes_completed_launched: Optional[int] = None
+    gk_passes_launched: Optional[int] = None
+    gk_passes_pct_launched: Optional[float] = None
+    gk_passes: Optional[int] = None
+    gk_passes_throws: Optional[int] = None
+    gk_pct_passes_launched: Optional[float] = None
+    gk_passes_length_avg: Optional[float] = None
+    gk_goal_kicks: Optional[int] = None
+    gk_pct_goal_kicks_launched: Optional[float] = None
+    gk_goal_kick_length_avg: Optional[float] = None
+    gk_crosses: Optional[int] = None
+    gk_crosses_stopped: Optional[int] = None
+    gk_crosses_stopped_pct: Optional[float] = None
+    gk_def_actions_outside_pen_area: Optional[int] = None
+    gk_avg_distance_def_actions: Optional[float] = None
+    created_at: Optional[datetime] = None
+
+    model_config = {
+        "from_attributes": True
+    }

@@ -5,8 +5,6 @@ from backend.app.db.models import (
     Matches,
     FieldPlayerRatings,
     GoalkeeperRatings,
-    Stats,
-    TeamMetrics
 )
 
 def test_relations():

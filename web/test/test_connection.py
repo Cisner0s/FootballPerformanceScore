@@ -1,6 +1,6 @@
 # app/test_connection.py
 
-from app.db.database import SessionLocal
+from backend.app.db.database import SessionLocal
 from sqlalchemy import text
 
 try:

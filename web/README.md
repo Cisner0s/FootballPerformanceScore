@@ -92,3 +92,77 @@ All modules (scraping, metric calculation, storage...) are executed locally and 
 * Full explanation of the stack, data model, and architecture will be included in the final thesis.
 * This README serves as a technical overview for reviewers and evaluators.
 
+---
+
+## 📆 Football Performance Score API - Endpoints Summary
+
+### 👤 Players
+
+| Endpoint                                          | Method | Description                                  |
+| ------------------------------------------------- | ------ | -------------------------------------------- |
+| `/players/`                                       | GET    | Devuelve todos los jugadores registrados     |
+| `/players/by_team/{team_id}`                      | GET    | Devuelve todos los jugadores de un equipo    |
+| `/players/search?name=xyz`                        | GET    | Busca jugadores por nombre o apellido        |
+| `/players/{player_id}`                            | GET    | Devuelve un jugador por ID                   |
+| `/players/{player_id}/match/{match_id}/positions` | GET    | Posiciones que jugó un jugador en un partido |
+
+### 🏀 Teams
+
+| Endpoint                   | Method | Description                     |
+| -------------------------- | ------ | ------------------------------- |
+| `/teams/`                  | GET    | Lista todos los equipos         |
+| `/teams/{team_id}`         | GET    | Información de un equipo por ID |
+| `/teams/{team_id}/players` | GET    | Jugadores del equipo            |
+| `/teams/{team_id}/matches` | GET    | Partidos jugados por el equipo  |
+| `/teams/{team_id}/metrics` | GET    | Métricas agregadas del equipo   |
+
+### 🌍 Leagues
+
+| Endpoint                       | Method | Description                   |
+| ------------------------------ | ------ | ----------------------------- |
+| `/leagues/`                    | GET    | Lista todas las ligas         |
+| `/leagues/{league_id}`         | GET    | Información de una liga       |
+| `/leagues/{league_id}/teams`   | GET    | Equipos de la liga            |
+| `/leagues/{league_id}/metrics` | GET    | Métricas agregadas de la liga |
+
+### ⚽ Matches
+
+| Endpoint                               | Method | Description                      |
+| -------------------------------------- | ------ | -------------------------------- |
+| `/matches/`                            | GET    | Todos los partidos registrados   |
+| `/matches/{match_id}`                  | GET    | Información de un partido por ID |
+| `/matches/by_team/{team_id}`           | GET    | Partidos jugados por un equipo   |
+| `/matches/by_league/{league_id}`       | GET    | Partidos de una liga             |
+| `/matches/search/by_code/{match_code}` | GET    | Buscar partido por código        |
+| `/matches/{match_id}/metrics`          | GET    | Métricas del partido             |
+
+### 🔢 Ratings
+
+| Endpoint                                                            | Method | Description                                                            |
+| ------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------- |
+| `/ratings/fieldplayers/{player_id}/match/{match_id}/role/{role_id}` | GET    | Valoración de jugador de campo en partido y rol                        |
+| `/ratings/goalkeepers/{player_id}/match/{match_id}/role/{role_id}`  | GET    | Valoración de portero en partido y rol                                 |
+| `/ratings/fieldplayers/player/{player_id}/grouped`                  | GET    | Historial de valoraciones (campo), agrupado por partido                |
+| `/ratings/goalkeepers/player/{player_id}/grouped`                   | GET    | Historial de valoraciones (portero), agrupado por partido              |
+| `/ratings/fieldplayers/match/{match_id}/grouped_by_team`            | GET    | Valoraciones de jugadores de campo en un partido, agrupadas por equipo |
+| `/ratings/goalkeepers/match/{match_id}/grouped_by_team`             | GET    | Valoraciones de porteros en un partido, agrupadas por equipo           |
+| `/ratings/fieldplayers/role/{role_id}`                              | GET    | Ranking por rol (jugadores de campo)                                   |
+| `/ratings/goalkeepers/role/{role_id}`                               | GET    | Ranking por rol (porteros)                                             |
+| `/ratings/distribution/fieldplayers/role/{role_id}`                 | GET    | Distribución de ratings (jugadores de campo)                           |
+| `/ratings/distribution/goalkeepers/role/{role_id}`                  | GET    | Distribución de ratings (porteros)                                     |
+
+### 🧼 Roles
+
+| Endpoint                           | Method | Description                        |
+| ---------------------------------- | ------ | ---------------------------------- |
+| `/roles/`                          | GET    | Lista todos los roles disponibles  |
+| `/roles/{role_id}`                 | GET    | Información de un rol por ID       |
+| `/roles/by_position/{position_id}` | GET    | Roles permitidos para una posición |
+
+### ⚖️ Positions
+
+| Endpoint                   | Method | Description                     |
+| -------------------------- | ------ | ------------------------------- |
+| `/positions/`              | GET    | Lista todas las posiciones      |
+| `/positions/{position_id}` | GET    | Detalles de una posición por ID |
+

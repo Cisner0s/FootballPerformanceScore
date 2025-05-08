@@ -8,3 +8,7 @@ class PositionsBase(BaseModel):
     name_es: str
     abbreviation_es: str
     description_es: str
+
+    model_config = {
+        "from_attributes": True
+    }

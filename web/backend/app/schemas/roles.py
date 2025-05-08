@@ -6,3 +6,7 @@ class RolesBase(BaseModel):
     description: str
     name_es: str
     description_es: str
+
+    model_config = {
+        "from_attributes": True
+    }

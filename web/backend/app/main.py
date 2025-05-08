@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import players, ratings, matches, teams, leagues, roles, positions
+from backend.app.api import players, ratings, matches, teams, leagues, roles, positions
 
 app = FastAPI(
     title="Football Performance Score API",

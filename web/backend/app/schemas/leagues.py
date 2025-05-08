@@ -6,3 +6,7 @@ class LeaguesBase(BaseModel):
     league_code: str
     country: str
     image_path: str
+
+    model_config = {
+        "from_attributes": True
+    }
