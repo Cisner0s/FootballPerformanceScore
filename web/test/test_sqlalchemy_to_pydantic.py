@@ -11,7 +11,7 @@ from backend.app.schemas.teams import TeamsBase
 from backend.app.schemas.leagues import LeaguesBase
 from backend.app.schemas.matches import MatchesBase
 from backend.app.schemas.stats import StatsBase
-from backend.app.schemas.goalkeeperStats import GoalkeeperStatsBase
+from web.backend.app.schemas.goalkeeper_stats import GoalkeeperStatsBase
 
 def test_sqlalchemy_to_pydantic():
     session = SessionLocal()

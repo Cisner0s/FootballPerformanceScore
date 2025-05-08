@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from backend.app.api import players, ratings, matches, teams, leagues, roles, positions
+from backend.app.api import players, ratings, matches, teams, leagues, roles, positions, goalkeeper_stats, stats
 
 app = FastAPI(
     title="Football Performance Score API",
@@ -30,3 +30,5 @@ app.include_router(teams.router, prefix="/teams", tags=["Teams"])
 app.include_router(leagues.router, prefix="/leagues", tags=["Leagues"])
 app.include_router(roles.router, prefix="/roles", tags=["Roles"])
 app.include_router(positions.router, prefix="/positions", tags=["Positions"])
+app.include_router(stats.router, prefix="/stats", tags=["Stats"])
+app.include_router(goalkeeper_stats.router, prefix="/goalkeeper_stats", tags=["Goalkeeper_stats"])

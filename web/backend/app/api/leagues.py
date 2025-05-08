@@ -5,7 +5,7 @@ from typing import List
 from backend.app.db.database import SessionLocal
 from backend.app.db.models import LeagueMetrics, Leagues, Teams
 from backend.app.schemas.leagues import LeaguesBase
-from backend.app.schemas.auxiliaryMetrics import LeagueMetricsBase
+from backend.app.schemas.auxiliary_metrics import LeagueMetricsBase
 from backend.app.schemas.teams import TeamsBase
 
 router = APIRouter()

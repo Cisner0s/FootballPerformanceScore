@@ -6,7 +6,7 @@ from backend.app.db.database import SessionLocal
 from backend.app.db.models import Matches, Teams, Players, TeamMetrics
 from backend.app.schemas.teams import TeamsBase
 from backend.app.schemas.players import PlayersBase
-from backend.app.schemas.auxiliaryMetrics import TeamMetricsBase
+from backend.app.schemas.auxiliary_metrics import TeamMetricsBase
 from backend.app.schemas.matches import MatchesBase
 
 router = APIRouter()

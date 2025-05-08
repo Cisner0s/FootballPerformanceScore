@@ -166,3 +166,20 @@ All modules (scraping, metric calculation, storage...) are executed locally and 
 | `/positions/`              | GET    | Lista todas las posiciones      |
 | `/positions/{position_id}` | GET    | Detalles de una posición por ID |
 
+### 📊 Stats
+
+| Endpoint                                            | Method | Description                                      |
+| --------------------------------------------------- | ------ | ------------------------------------------------ |
+| `/stats/{player_id}/match/{match_id}`               | GET    | Estadísticas generales del jugador en un partido |
+| `/stats/{player_id}/match/{match_id}/defensive`     | GET    | Estadísticas defensivas del jugador              |
+| `/stats/{player_id}/match/{match_id}/passing`       | GET    | Estadísticas de pases                            |
+| `/stats/{player_id}/match/{match_id}/pass_types`    | GET    | Tipos de pase realizados                         |
+| `/stats/{player_id}/match/{match_id}/possession`    | GET    | Estadísticas de posesión y conducción            |
+| `/stats/{player_id}/match/{match_id}/miscellaneous` | GET    | Estadísticas variadas                            |
+| `/stats/{player_id}/match/{match_id}/summary`       | GET    | Estadísticas resumen (goles, xG, acciones clave) |
+
+### 🛡️ Goalkeeper Stats
+
+| Endpoint                                         | Method | Description                                        |
+| ------------------------------------------------ | ------ | -------------------------------------------------- |
+| `/goalkeeper_stats/{player_id}/match/{match_id}` | GET    | Estadísticas completas de un portero en un partido |

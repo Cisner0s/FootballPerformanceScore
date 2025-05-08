@@ -5,7 +5,7 @@ from typing import List
 from backend.app.db.database import SessionLocal
 from backend.app.db.models import Matches, Teams, MatchMetrics
 from backend.app.schemas.matches import MatchesBase
-from backend.app.schemas.auxiliaryMetrics import MatchMetricsBase
+from backend.app.schemas.auxiliary_metrics import MatchMetricsBase
 
 router = APIRouter()
 

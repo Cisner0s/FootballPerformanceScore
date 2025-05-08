@@ -20,11 +20,11 @@ from backend.app.db.models import (
 from backend.app.schemas.players import PlayersBase
 from backend.app.schemas.matches import MatchesBase
 from backend.app.schemas.stats import StatsBase, StatsSummaryBase
-from backend.app.schemas.goalkeeperStats import GoalkeeperStatsBase
+from web.backend.app.schemas.goalkeeper_stats import GoalkeeperStatsBase
 from backend.app.schemas.ratings import FieldPlayerRatingsBase, GoalkeeperRatingsBase
 from backend.app.schemas.teams import TeamsBase
 from backend.app.schemas.leagues import LeaguesBase
-from backend.app.schemas.auxiliaryMetrics import TeamMetricsBase, MatchMetricsBase, PlayerMetricsBase
+from web.backend.app.schemas.auxiliary_metrics import TeamMetricsBase, MatchMetricsBase, PlayerMetricsBase
 
 
 def test_deep_conversion():
