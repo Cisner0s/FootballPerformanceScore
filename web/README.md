@@ -135,6 +135,7 @@ All modules (scraping, metric calculation, storage...) are executed locally and 
 | `/matches/by_league/{league_id}`       | GET    | Partidos de una liga             |
 | `/matches/search/by_code/{match_code}` | GET    | Buscar partido por código        |
 | `/matches/{match_id}/metrics`          | GET    | Métricas del partido             |
+| `/{match_id}/render-data"`          | GET    | Todas las métricas del partido, incluidos jugadores, valoraciones y posiciones.             |
 
 ### 🔢 Ratings
 

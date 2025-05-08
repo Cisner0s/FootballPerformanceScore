@@ -1,9 +1,10 @@
+from collections import defaultdict
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 
 from backend.app.db.database import SessionLocal
-from backend.app.db.models import Matches, Teams, MatchMetrics
+from backend.app.db.models import FieldPlayerRatings, GoalkeeperRatings, Matches, PlayerPositionsInMatch, Players, Positions, Roles, Teams, MatchMetrics
 from backend.app.schemas.matches import MatchesBase
 from backend.app.schemas.auxiliary_metrics import MatchMetricsBase
 
@@ -101,3 +102,82 @@ def get_metrics_by_match(match_id: int, db: Session = Depends(get_db)):
     if not metrics:
         raise HTTPException(status_code=404, detail="No metrics found for this match.")
     return metrics
+
+# Informacion completa para un partido.
+@router.get(
+    "/{match_id}/render-data",
+    summary="Get Full Match Render Data",
+    description="Devuelve todos los datos necesarios para pintar el campo: jugadores, posiciones, roles, valoraciones, equipos, resultado.",
+)
+def get_render_data(match_id: int, db: Session = Depends(get_db)):
+    match = db.query(Matches).filter(Matches.match_id == match_id).first()
+    if not match:
+        raise HTTPException(status_code=404, detail="Match not found.")
+
+    home_team = db.query(Teams).filter(Teams.team_id == match.home_team_id).first()
+    away_team = db.query(Teams).filter(Teams.team_id == match.away_team_id).first()
+
+    # Obtener valoraciones
+    fpr = (
+        db.query(FieldPlayerRatings, Players, Roles)
+        .join(Players, FieldPlayerRatings.player_id == Players.player_id)
+        .join(Roles, FieldPlayerRatings.role_id == Roles.role_id)
+        .filter(FieldPlayerRatings.match_id == match_id)
+        .all()
+    )
+
+    gkr = (
+        db.query(GoalkeeperRatings, Players, Roles)
+        .join(Players, GoalkeeperRatings.player_id == Players.player_id)
+        .join(Roles, GoalkeeperRatings.role_id == Roles.role_id)
+        .filter(GoalkeeperRatings.match_id == match_id)
+        .all()
+    )
+
+    # Obtener posiciones jugadas
+    raw_positions = (
+        db.query(PlayerPositionsInMatch.player_id, Positions.abbreviation)
+        .join(Positions, PlayerPositionsInMatch.position_id == Positions.position_id)
+        .filter(PlayerPositionsInMatch.match_id == match_id)
+        .all()
+    )
+
+    positions_by_player = defaultdict(list)
+    for player_id, abbreviation in raw_positions:
+        positions_by_player[player_id].append(abbreviation)
+
+    def format_player(player, rating, role, type_):
+        return {
+            "player_id": player.player_id,
+            "name": f"{player.first_name} {player.last_name}",
+            "team_id": player.team_id,
+            "role_name": role.name,
+            "rating": rating.rating,
+            "positions": positions_by_player.get(player.player_id, []),
+            "type": type_,
+        }
+
+    players_data = []
+
+    for rating, player, role in fpr:
+        players_data.append(format_player(player, rating, role, "fieldplayer"))
+
+    for rating, player, role in gkr:
+        players_data.append(format_player(player, rating, role, "goalkeeper"))
+
+    return {
+        "match_id": match.match_id,
+        "date": match.match_date,
+        "stadium": match.stadium,
+        "home_team": {
+            "team_id": home_team.team_id,
+            "name": home_team.name,
+            "score": match.home_score,
+        },
+        "away_team": {
+            "team_id": away_team.team_id,
+            "name": away_team.name,
+            "score": match.away_score,
+        },
+        "players": players_data
+    }
