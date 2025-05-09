@@ -1,64 +1,93 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import CardHome from "../components/CardHome";
+import Navbar from "../components/Navbar";
+import { themeChange } from "theme-change";
 
 export default function Home() {
   const [visibleSection, setVisibleSection] = useState(null);
 
+  useEffect(() => {
+    themeChange(false);
+  }, []);
+
   const handleClick = (section) => {
-    if (section === "ligas" || section === "partidos") return;
     setVisibleSection((prev) => (prev === section ? null : section));
   };
 
-  const HomeButton = ({ label, section, to }) => {
-    return to ? (
-      <Link
-        to={to}
-        className="bg-gray-200 hover:bg-gray-300 text-lg font-semibold px-6 py-3 rounded shadow w-60 text-center"
-      >
-        {label}
-      </Link>
-    ) : (
-      <button
-        onClick={() => handleClick(section)}
-        className="bg-gray-200 hover:bg-gray-300 text-lg font-semibold px-6 py-3 rounded shadow w-60"
-      >
-        {label}
-      </button>
-    );
-  };
+  const items = [
+    {
+      title: "JUGADORES",
+      image: "/assets/jugadores.jpg",
+      onClick: () => handleClick("jugadores"),
+    },
+    {
+      title: "GRAFICAS",
+      image: "/assets/graficas.jpeg",
+      onClick: () => handleClick("graficas"),
+    },
+    {
+      title: "LIGAS",
+      image: "/assets/ligas.jpg",
+      to: "/ligas",
+    },
+    {
+      title: "PARTIDOS",
+      image: "/assets/partidos.jpg",
+      to: "/partidos",
+    },
+    {
+      title: "INFORMACION",
+      image: "/assets/informacion.jpg",
+      onClick: () => handleClick("informacion"),
+    },
+  ];
 
   return (
-<div className="flex flex-col justify-center items-center min-h-screen w-full text-center space-y-6 p-8 bg-white">
-    <h1 className="text-3xl font-bold">Football Performance Score</h1>
+    <>
+      <Navbar />
 
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 place-items-center">
-        <HomeButton label="JUGADORES" section="jugadores" />
-        <HomeButton label="GRAFICAS" section="graficas" />
-        <HomeButton label="LIGAS" to="/ligas" />
-        <HomeButton label="PARTIDOS" to="/partidos" />
-        <HomeButton label="INFORMACION" section="informacion" />
+      {/* Contenido */}
+      <div className="pt-20 min-h-screen bg-base-200 text-base-content px-6 pb-10">
+        <div className="grid grid-cols-6 grid-rows-5 gap-6 max-w-6xl mx-auto h-[calc(100vh-5rem)]">
+          <div className="col-span-2 row-span-3">
+            <CardHome {...items[0]} />
+          </div>
+          <div className="col-span-2 row-span-4 col-start-5 row-start-1">
+            <CardHome {...items[1]} />
+          </div>
+          <div className="col-span-2 col-start-5 row-start-5">
+            <CardHome {...items[2]} />
+          </div>
+          <div className="col-span-2 row-span-3 col-start-3 row-start-1">
+            <CardHome {...items[3]} />
+          </div>
+          <div className="col-span-4 row-span-2 col-start-1 row-start-4">
+            <CardHome {...items[4]} />
+          </div>
         </div>
 
-      {visibleSection === "jugadores" && (
-        <div className="w-full max-w-4xl mt-10 bg-white shadow p-6 rounded">
-          <h2 className="text-xl font-semibold mb-4">Sección: Jugadores</h2>
-          <p>Aquí irán el buscador, los filtros y los jugadores destacados...</p>
-        </div>
-      )}
+        {/* Secciones desplegables */}
+        {visibleSection === "jugadores" && (
+          <div className="max-w-5xl mx-auto mt-12 bg-white text-base-content p-8 rounded shadow-lg">
+            <h2 className="text-xl font-semibold mb-4">Jugadores</h2>
+            <p>Aquí irán el buscador, los filtros y los jugadores destacados...</p>
+          </div>
+        )}
 
-      {visibleSection === "graficas" && (
-        <div className="w-full max-w-4xl mt-10 bg-white shadow p-6 rounded">
-          <h2 className="text-xl font-semibold mb-4">Sección: Gráficas</h2>
-          <p>Filtros y gráfica de barras se mostrarán aquí...</p>
-        </div>
-      )}
+        {visibleSection === "graficas" && (
+          <div className="max-w-5xl mx-auto mt-12 bg-white text-base-content p-8 rounded shadow-lg">
+            <h2 className="text-xl font-semibold mb-4">Gráficas</h2>
+            <p>Filtros y gráfica de barras se mostrarán aquí...</p>
+          </div>
+        )}
 
-      {visibleSection === "informacion" && (
-        <div className="w-full max-w-4xl mt-10 bg-white shadow p-6 rounded">
-          <h2 className="text-xl font-semibold mb-4">Información</h2>
-          <p>Panel con imágenes y texto explicativo...</p>
-        </div>
-      )}
-    </div>
+        {visibleSection === "informacion" && (
+          <div className="max-w-5xl mx-auto mt-12 bg-white text-base-content p-8 rounded shadow-lg">
+            <h2 className="text-xl font-semibold mb-4">Información</h2>
+            <p>Panel con imágenes y texto explicativo...</p>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
