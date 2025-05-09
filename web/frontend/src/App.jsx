@@ -29,6 +29,15 @@ function App() {
         </p>
       </div>
       <p className="mt-6 text-gray-500">Click on the logos to learn more</p>
+      <div className="group relative w-fit mx-auto mt-10">
+    <button className="bg-indigo-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-indigo-700 transition">
+      Pasa el ratón
+    </button>
+    <div className="absolute left-0 mt-2 w-48 bg-white text-sm text-gray-800 border rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg p-2">
+      ¡Hola desde un tooltip con Tailwind!
+    </div>
+  </div>
+
     </div>
   )
 }
