@@ -1,60 +1,76 @@
+// src/components/Navbar.jsx
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { themeChange } from "theme-change";
 
-export default function Navbar() {
+export default function Navbar({ forceShow = false }) {
   const [visible, setVisible] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [idleTimeout, setIdleTimeout] = useState(null);
 
+  // Nuevo estado para mostrar tras click fuera y ocultar automático
+  const [clickVisible, setClickVisible] = useState(false);
+  const [clickTimeout, setClickTimeout] = useState(null);
+
+  // Manejo del scroll (igual que antes)
   useEffect(() => {
     themeChange(false);
-
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-
       if (currentScrollY > 50 && currentScrollY !== lastScrollY) {
         setVisible(true);
         setLastScrollY(currentScrollY);
-
-        if (idleTimeout) clearTimeout(idleTimeout);
-
-        const timeout = setTimeout(() => {
-          setVisible(false);
-        }, 2000);
-
-        setIdleTimeout(timeout);
+        idleTimeout && clearTimeout(idleTimeout);
+        setIdleTimeout(setTimeout(() => setVisible(false), 2000));
       } else if (currentScrollY < 50) {
         setVisible(false);
         setLastScrollY(currentScrollY);
-        if (idleTimeout) clearTimeout(idleTimeout);
+        idleTimeout && clearTimeout(idleTimeout);
       }
     };
-
     window.addEventListener("scroll", handleScroll);
-
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      if (idleTimeout) clearTimeout(idleTimeout);
+      idleTimeout && clearTimeout(idleTimeout);
     };
   }, [lastScrollY, idleTimeout]);
+
+  // Cuando prop forceShow cambia a true, mostramos y auto-ocultamos
+  useEffect(() => {
+    if (forceShow) {
+      setClickVisible(true);
+      // limpia cualquier timeout anterior
+      clickTimeout && clearTimeout(clickTimeout);
+      // oculta tras 3s
+      const id = setTimeout(() => {
+        setClickVisible(false);
+      }, 3000);
+      setClickTimeout(id);
+    }
+  }, [forceShow]);
+
+  // combinamos visibilidad por scroll o por click fuera
+  const isVisible = visible || clickVisible;
 
   return (
     <div
       className={`navbar bg-base-100 shadow-sm fixed top-0 left-0 right-0 z-50 px-6 transition-all duration-300 ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full"
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full"
       }`}
     >
-      <div className="flex-1 justify-center">
-        <a className="btn btn-ghost normal-case text-xl flex items-center gap-3 min-w-fit h-auto px-4 py-2 transition-transform duration-300 hover:scale-105">
+      <div className="flex-1 flex justify-center">
+        <Link
+          to="/"
+          className="btn btn-ghost normal-case text-xl flex items-center gap-3 min-w-fit h-auto px-4 py-2 transition-transform duration-300 hover:scale-105"
+        >
           <img
             src="/assets/logo_escudo.png"
             alt="Logo"
-            className="w-13 h-13 rounded-full p-1 object-contain"
+            className="w-10 h-10 rounded-full p-1 object-contain"
           />
           Football Performance Score
-        </a>
+        </Link>
       </div>
-
       <div className="flex-none">
         <label className="swap swap-rotate">
           <input type="checkbox" />
@@ -78,9 +94,7 @@ export default function Navbar() {
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
           >
-            <path
-             d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z" />
-
+            <path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22v.27A10.15,10.15,0,0,0,17.22,15.63a9.79,9.79,0,0,0,2.1-.22A8.11,8.11,0,0,1,12.14,19.73Z" />
           </svg>
         </label>
       </div>

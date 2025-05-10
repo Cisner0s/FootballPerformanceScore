@@ -4,19 +4,42 @@
 :root {
   font-family: 'Inter', sans-serif;
 }
-@keyframes fadein {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-.animate-fadein {
-  animation: fadein 0.7s ease-out forwards;
-  animation-delay: 300ms;
-}
+@layer utilities {
+  /* Animación fadein para el footer */
+  @keyframes fadein {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .animate-fadein {
+    animation: fadein 1.3s ease-out forwards;
+    animation-delay: 300ms;
+  }
 
+  /* Animación fade-up al entrar en viewport */
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .animate-fade-up {
+    animation: fadeUp 1s ease-out forwards;
+  }
+
+  /* Overlay degradado para el título */
+  .gradient-bottom {
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7));
+  }
+  
+}
