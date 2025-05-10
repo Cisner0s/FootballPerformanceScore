@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import CardHome from "../components/CardHome";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import { themeChange } from "theme-change";
 
 export default function Home() {
@@ -20,26 +21,28 @@ export default function Home() {
       image: "/assets/jugadores.jpg",
       onClick: () => handleClick("jugadores"),
     },
-    {
-      title: "GRAFICAS",
-      image: "/assets/graficas.jpeg",
-      onClick: () => handleClick("graficas"),
-    },
+
     {
       title: "LIGAS",
       image: "/assets/ligas.jpg",
       to: "/ligas",
     },
-    {
-      title: "PARTIDOS",
-      image: "/assets/partidos.jpg",
-      to: "/partidos",
-    },
-    {
+        {
       title: "INFORMACION",
       image: "/assets/informacion.jpg",
       onClick: () => handleClick("informacion"),
     },
+    {
+      title: "GRAFICAS",
+      image: "/assets/graficas.jpg",
+      onClick: () => handleClick("graficas"),
+    },
+    {
+      title: "PARTIDOS",
+      image: "/assets/partidos.jpeg",
+      to: "/partidos",
+    },
+
   ];
 
   return (
@@ -88,6 +91,7 @@ export default function Home() {
           </div>
         )}
       </div>
+       <Footer />
     </>
   );
 }
