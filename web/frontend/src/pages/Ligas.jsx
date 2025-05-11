@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import LeagueExpandedView from "../components/LeagueExpandedView";
 import TeamExpandedView from "../components/TeamExpandedView";
+import PlayerModal from "../components/PlayerModal";
 
 const leagues = [
   {
@@ -104,6 +105,8 @@ export default function Ligas() {
   const [teamPlayers, setTeamPlayers] = useState([]);
   const [teamClosing, setTeamClosing] = useState(false);
 
+  const [selectedPlayerId, setSelectedPlayerId] = useState(null);
+
   useEffect(() => {
     const handleClick = (e) => {
       if (gridRef.current && !gridRef.current.contains(e.target)) {
@@ -135,7 +138,6 @@ export default function Ligas() {
       setTeamPlayers([]);
       return;
     }
-    console.log("📦 selectedTeam ha cambiado:", selectedTeam);
     fetch(`/teams/${selectedTeam.team_id}/players`)
       .then((res) => res.json())
       .then((data) => {
@@ -152,7 +154,6 @@ export default function Ligas() {
       <Navbar forceShow={forceShowNav} />
 
       <div className="pt-10 bg-base-200 min-h-screen text-base-content px-6">
-        {/* Grid de ligas */}
         <div
           ref={gridRef}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto h-[calc(100vh-5rem)]"
@@ -166,31 +167,24 @@ export default function Ligas() {
           ))}
         </div>
 
-        {/* Vista expandida de liga */}
         {selectedLeague && (
-          <>
-            <LeagueExpandedView
-              league={selectedLeague}
-              teams={teams}
-              refProp={expandedRef}
-              closing={closing}
-              onClose={() => {
-                setClosing(true);
-                setTimeout(() => {
-                  setSelectedLeague(null);
-                  setClosing(false);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }, 500);
-              }}
-              onTeamClick={(team) => {
-                console.log("✔️ setSelectedTeam:", team);
-                setSelectedTeam(team);
-              }}
-            />
-          </>
+          <LeagueExpandedView
+            league={selectedLeague}
+            teams={teams}
+            refProp={expandedRef}
+            closing={closing}
+            onClose={() => {
+              setClosing(true);
+              setTimeout(() => {
+                setSelectedLeague(null);
+                setClosing(false);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }, 500);
+            }}
+            onTeamClick={(team) => setSelectedTeam(team)}
+          />
         )}
 
-        {/* Vista expandida de plantilla del equipo */}
         {selectedTeam && (
           <TeamExpandedView
             team={selectedTeam}
@@ -205,7 +199,12 @@ export default function Ligas() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }, 500);
             }}
+            onPlayerClick={(player) => setSelectedPlayerId(player.player_id)}
           />
+        )}
+
+        {selectedPlayerId && (
+          <PlayerModal playerId={selectedPlayerId} onClose={() => setSelectedPlayerId(null)} />
         )}
       </div>
 

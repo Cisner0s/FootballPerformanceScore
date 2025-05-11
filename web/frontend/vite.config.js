@@ -9,7 +9,10 @@ export default defineConfig({
     proxy: {
       '/leagues': 'http://localhost:8000',
       '/teams': 'http://localhost:8000', 
-
+      '/players': 'http://localhost:8000', 
+      '/roles': 'http://localhost:8000',
+      '/positions': 'http://localhost:8000',
+      '/positions_in_match': 'http://localhost:8000',
     },
   },
 })

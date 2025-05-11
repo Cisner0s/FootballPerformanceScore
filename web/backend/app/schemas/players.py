@@ -1,6 +1,7 @@
 from pydantic import BaseModel, field_validator
 from datetime import date, datetime
 from typing import Optional
+from backend.app.schemas.teams import TeamsBase
 
 class PlayersBase(BaseModel):
     player_id: int
@@ -12,6 +13,7 @@ class PlayersBase(BaseModel):
     birth_date: Optional[date] = None
     image_path: Optional[str] = None
     created_at: Optional[datetime] = None
+    team: TeamsBase
 
     @field_validator("birth_date", mode="before")
     def clean_birth_date(cls, v):

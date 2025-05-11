@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-function PlayerCard({ player }) {
+function PlayerCard({ player, onClick }) {
   const defaultAvatar = "/assets/Avatar.svg";
 
   return (
-    <div className="flex flex-col items-center text-center hover:scale-105 transition-transform">
+    <div
+      className="flex flex-col items-center text-center hover:scale-105 transition-transform cursor-pointer"
+      onClick={() => onClick(player)}
+    >
       <img
         src={player.image_path && player.image_path.trim() !== "" ? player.image_path : defaultAvatar}
         alt={`${player.first_name} ${player.last_name}`}
@@ -21,7 +24,7 @@ function PlayerCard({ player }) {
   );
 }
 
-export default function TeamExpandedView({ team, players, onClose, closing, refProp }) {
+export default function TeamExpandedView({ team, players, onClose, closing, refProp, onPlayerClick }) {
   const sectionRef = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -73,18 +76,16 @@ export default function TeamExpandedView({ team, players, onClose, closing, refP
         <h2 className="text-4xl font-bold text-center">{team.name}</h2>
       </div>
 
-      {/* Jugadores en filas completas */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-8 max-w-6xl mx-auto">
         {fullRows.map((player) => (
-          <PlayerCard key={player.player_id} player={player} />
+          <PlayerCard key={player.player_id} player={player} onClick={onPlayerClick} />
         ))}
       </div>
 
-      {/* Última fila centrada */}
       {lastRow.length > 0 && (
         <div className="flex justify-center gap-28 mt-10 flex-wrap">
           {lastRow.map((player) => (
-            <PlayerCard key={player.player_id} player={player} />
+            <PlayerCard key={player.player_id} player={player} onClick={onPlayerClick} />
           ))}
         </div>
       )}

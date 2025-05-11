@@ -31,7 +31,7 @@ export default function Home() {
     {
       title: "JUGADORES",
       image: "/assets/jugadores.jpg",
-      onClick: () => handleClick("jugadores"),
+      to: "/jugadores", 
     },
     {
       title: "LIGAS",
