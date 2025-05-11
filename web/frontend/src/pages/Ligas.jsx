@@ -2,25 +2,26 @@
 import { useState, useEffect, useRef } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import LeagueExpandedView from "../components/LeagueExpandedView";
 
 // Tres ligas definidas estáticamente
 const leagues = [
   {
-    id: "laliga",
+    id: "2",
     name: "La Liga",
     image: "/assets/LaLigaCirculo.svg",
     hoverMedia: "/assets/videos/LaLiga.gif",
   },
   {
-    id: "premier",
+    id: "1",
     name: "Premier League",
     image: "/assets/premier-league.png",
     hoverMedia: "/assets/videos/PremierLeague.gif",
   },
   {
-    id: "seriea",
+    id: "3",
     name: "Serie A",
-    image: "/assets/Serie_A.svg",
+    image: "/assets/Serie_A_Circulo.svg",
     hoverMedia: "/assets/videos/SerieA.gif",
   },
 ];
@@ -105,6 +106,7 @@ export default function Ligas() {
   const [forceShowNav, setForceShowNav] = useState(false);
   const [selectedLeague, setSelectedLeague] = useState(null);
   const [teams, setTeams] = useState([]);
+  const [closing, setClosing] = useState(false);
 
   // Mostrar navbar al clickar fuera de los cuadros
   useEffect(() => {
@@ -134,61 +136,41 @@ export default function Ligas() {
       });
   }, [selectedLeague]);
 
-  return (
-    <>
-      <Navbar forceShow={forceShowNav} />
+ return (
+  <>
+    <Navbar forceShow={forceShowNav} />
 
-      <div className="pt-10 bg-base-200 min-h-screen text-base-content px-6">
-        {/* Grid de ligas */}
-        <div
-          ref={gridRef}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto h-[calc(100vh-5rem)]"
-        >
-          {leagues.map((league) => (
-            <LeaguePanel
-              key={league.id}
-              {...league}
-              onClick={() => setSelectedLeague(league)}
-            />
-          ))}
-        </div>
-
-        {/* Sección expandida con equipos */}
-        {selectedLeague && (
-          <section
-            ref={expandedRef}
-            className="mt-10 max-w-7xl mx-auto bg-base-100 p-6 rounded-lg shadow-lg"
-          >
-            {/* Título centrado con logo */}
-            <div className="flex items-center justify-center gap-2 mb-6">
-              <img
-                src={selectedLeague.image}
-                alt={selectedLeague.name}
-                className="w-10 h-10 object-contain"
-              />
-              <h2 className="text-2xl font-bold">{selectedLeague.name}</h2>
-            </div>
-
-            {/* Grid de escudos y nombres */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-              {teams.map((team) => (
-                <div
-                  key={team.id}
-                  className="flex flex-col items-center transition-transform duration-200 hover:scale-105"
-                >
-                  <img
-                    src={team.logo}
-                    alt={team.name}
-                    className="w-12 h-12 object-contain mb-2"
-                  />
-                  <span className="text-sm text-center">{team.name}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+    <div className="pt-10 bg-base-200 min-h-screen text-base-content px-6">
+      {/* Grid de ligas */}
+      <div
+        ref={gridRef}
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto h-[calc(100vh-5rem)]"
+      >
+        {leagues.map((league) => (
+          <LeaguePanel
+            key={league.id}
+            {...league}
+            onClick={() => setSelectedLeague(league)}
+          />
+        ))}
       </div>
-
+      {selectedLeague && (
+        <LeagueExpandedView
+          league={selectedLeague}
+          teams={teams}
+          refProp={expandedRef}
+          onClose={() => {
+            setClosing(true);
+            setTimeout(() => {
+              setSelectedLeague(null);
+              setClosing(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }, 500);
+          }}
+          closing={closing}
+        />
+      )}
+    </div>
       <Footer />
     </>
   );
