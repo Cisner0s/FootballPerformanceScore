@@ -1,10 +1,9 @@
-// src/pages/Ligas.jsx
 import { useState, useEffect, useRef } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import LeagueExpandedView from "../components/LeagueExpandedView";
+import TeamExpandedView from "../components/TeamExpandedView";
 
-// Tres ligas definidas estáticamente
 const leagues = [
   {
     id: "2",
@@ -30,7 +29,6 @@ function LeaguePanel({ name, image, hoverMedia, onClick }) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
-  // Fade-up cuando entra en viewport
   useEffect(() => {
     const obs = new IntersectionObserver(
       ([entry]) => {
@@ -58,15 +56,12 @@ function LeaguePanel({ name, image, hoverMedia, onClick }) {
         hover:scale-[1.05] hover:z-10
       `}
     >
-      {/* Imagen estática */}
       <img
         src={image}
         alt={name}
         loading="lazy"
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
       />
-
-      {/* GIF o vídeo en hover */}
       {isGif ? (
         <img
           src={hoverMedia}
@@ -83,11 +78,7 @@ function LeaguePanel({ name, image, hoverMedia, onClick }) {
           playsInline
         />
       )}
-
-      {/* Overlay solo al hover */}
       <div className="absolute inset-0 bg-transparent group-hover:bg-black/20 transition-colors duration-500" />
-
-      {/* Nombre de la liga */}
       <div className="
         absolute bottom-4 left-1/2 transform -translate-x-1/2
         bg-black/60 text-white rounded-lg px-3 py-1 text-sm
@@ -102,13 +93,17 @@ function LeaguePanel({ name, image, hoverMedia, onClick }) {
 export default function Ligas() {
   const gridRef = useRef(null);
   const expandedRef = useRef(null);
+  const teamExpandedRef = useRef(null);
 
   const [forceShowNav, setForceShowNav] = useState(false);
   const [selectedLeague, setSelectedLeague] = useState(null);
   const [teams, setTeams] = useState([]);
   const [closing, setClosing] = useState(false);
 
-  // Mostrar navbar al clickar fuera de los cuadros
+  const [selectedTeam, setSelectedTeam] = useState(null);
+  const [teamPlayers, setTeamPlayers] = useState([]);
+  const [teamClosing, setTeamClosing] = useState(false);
+
   useEffect(() => {
     const handleClick = (e) => {
       if (gridRef.current && !gridRef.current.contains(e.target)) {
@@ -119,7 +114,6 @@ export default function Ligas() {
     return () => document.removeEventListener("click", handleClick);
   }, []);
 
-  // Al seleccionar liga: pedir equipos y hacer scroll
   useEffect(() => {
     if (!selectedLeague) {
       setTeams([]);
@@ -136,41 +130,85 @@ export default function Ligas() {
       });
   }, [selectedLeague]);
 
- return (
-  <>
-    <Navbar forceShow={forceShowNav} />
+  useEffect(() => {
+    if (!selectedTeam) {
+      setTeamPlayers([]);
+      return;
+    }
+    console.log("📦 selectedTeam ha cambiado:", selectedTeam);
+    fetch(`/teams/${selectedTeam.team_id}/players`)
+      .then((res) => res.json())
+      .then((data) => {
+        setTeamPlayers(data);
+        setTimeout(() => {
+          teamExpandedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      })
+      .catch(() => setTeamPlayers([]));
+  }, [selectedTeam]);
 
-    <div className="pt-10 bg-base-200 min-h-screen text-base-content px-6">
-      {/* Grid de ligas */}
-      <div
-        ref={gridRef}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto h-[calc(100vh-5rem)]"
-      >
-        {leagues.map((league) => (
-          <LeaguePanel
-            key={league.id}
-            {...league}
-            onClick={() => setSelectedLeague(league)}
+  return (
+    <>
+      <Navbar forceShow={forceShowNav} />
+
+      <div className="pt-10 bg-base-200 min-h-screen text-base-content px-6">
+        {/* Grid de ligas */}
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto h-[calc(100vh-5rem)]"
+        >
+          {leagues.map((league) => (
+            <LeaguePanel
+              key={league.id}
+              {...league}
+              onClick={() => setSelectedLeague(league)}
+            />
+          ))}
+        </div>
+
+        {/* Vista expandida de liga */}
+        {selectedLeague && (
+          <>
+            <LeagueExpandedView
+              league={selectedLeague}
+              teams={teams}
+              refProp={expandedRef}
+              closing={closing}
+              onClose={() => {
+                setClosing(true);
+                setTimeout(() => {
+                  setSelectedLeague(null);
+                  setClosing(false);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }, 500);
+              }}
+              onTeamClick={(team) => {
+                console.log("✔️ setSelectedTeam:", team);
+                setSelectedTeam(team);
+              }}
+            />
+          </>
+        )}
+
+        {/* Vista expandida de plantilla del equipo */}
+        {selectedTeam && (
+          <TeamExpandedView
+            team={selectedTeam}
+            players={teamPlayers}
+            closing={teamClosing}
+            refProp={teamExpandedRef}
+            onClose={() => {
+              setTeamClosing(true);
+              setTimeout(() => {
+                setSelectedTeam(null);
+                setTeamClosing(false);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }, 500);
+            }}
           />
-        ))}
+        )}
       </div>
-      {selectedLeague && (
-        <LeagueExpandedView
-          league={selectedLeague}
-          teams={teams}
-          refProp={expandedRef}
-          onClose={() => {
-            setClosing(true);
-            setTimeout(() => {
-              setSelectedLeague(null);
-              setClosing(false);
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }, 500);
-          }}
-          closing={closing}
-        />
-      )}
-    </div>
+
       <Footer />
     </>
   );

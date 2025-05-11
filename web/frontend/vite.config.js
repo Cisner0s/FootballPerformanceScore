@@ -8,6 +8,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/leagues': 'http://localhost:8000',
+      '/teams': 'http://localhost:8000', 
+
     },
   },
 })
