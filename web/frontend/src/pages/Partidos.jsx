@@ -71,7 +71,7 @@ export default function Partidos() {
     setCenterIndex((prev) => prev + direction);
   };
 
-  const visible = matches.slice(centerIndex - 7, centerIndex + 8);
+const visible = matches.length === 1 ? matches : matches.slice(centerIndex - 7, centerIndex + 8);
 
   return (
     <>

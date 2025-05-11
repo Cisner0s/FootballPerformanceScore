@@ -1,6 +1,6 @@
 from collections import defaultdict
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func
+from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -32,18 +32,7 @@ def get_db():
 def get_all_matches(db: Session = Depends(get_db)):
     return db.query(Matches).order_by(Matches.match_date.desc()).all()
 
-# ───── Partido por ID ─────
-@router.get(
-    "/{match_id}",
-    response_model=MatchesBase,
-    summary="Get Match By ID",
-    description="Devuelve la información completa de un partido específico."
-)
-def get_match_by_id(match_id: int, db: Session = Depends(get_db)):
-    match = db.query(Matches).filter(Matches.match_id == match_id).first()
-    if not match:
-        raise HTTPException(status_code=404, detail="Match not found.")
-    return match
+
 
 # ───── Buscar por código de partido ─────
 @router.get(
@@ -214,7 +203,7 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
         "players": players_data
     }
 
-@router.get("/matches/date-range")
+@router.get("/date-range")
 def get_match_date_range(db: Session = Depends(get_db)):
     min_date = db.query(func.min(Matches.match_date)).filter(
         Matches.match_date.isnot(None),
@@ -231,7 +220,7 @@ def get_match_date_range(db: Session = Depends(get_db)):
         "max": max_date.strftime("%Y-%m-%d") if max_date else ""
     }
 
-@router.get("/matches/distinct-scores")
+@router.get("/distinct-scores")
 def get_distinct_scores(db: Session = Depends(get_db)):
     results = db.query(Matches.home_score, Matches.away_score).filter(
         Matches.home_score.isnot(None),
@@ -243,7 +232,7 @@ def get_distinct_scores(db: Session = Depends(get_db)):
         if isinstance(h, int) and isinstance(a, int):
             formatted.append(f"{h}-{a}")
 
-    return sorted(list(set(formatted)))
+    return sorted(set(formatted))
 
 @router.get("/filter")
 def filter_matches(
@@ -254,13 +243,15 @@ def filter_matches(
     score: Optional[str] = Query(None),
     db: Session = Depends(get_db)
 ):
-    query = db.query(Matches)
+    query = db.query(Matches).join(Teams, Matches.home_team_id == Teams.team_id)
 
-    if league_id is not None:
-        query = query.filter(Matches.league_id == league_id)
+    if league_id:
+        query = query.filter(Teams.league_id == league_id)
 
-    if team_id is not None:
-        query = query.filter((Matches.home_team_id == team_id) | (Matches.away_team_id == team_id))
+    if team_id:
+        query = query.filter(
+            or_(Matches.home_team_id == team_id, Matches.away_team_id == team_id)
+        )
 
     if from_date:
         query = query.filter(Matches.match_date >= from_date)
@@ -270,9 +261,45 @@ def filter_matches(
 
     if score:
         try:
-            h, a = map(int, score.split("-"))
-            query = query.filter(Matches.home_score == h, Matches.away_score == a)
-        except:
-            pass
+            home_score, away_score = map(int, score.split("-"))
+            query = query.filter(
+                and_(Matches.home_score == home_score, Matches.away_score == away_score)
+            )
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid score format. Use 'X-Y'.")
 
-    return query.all()
+    results = []
+    for match in query.order_by(Matches.match_date.desc()).all():
+        home_team = db.query(Teams).filter(Teams.team_id == match.home_team_id).first()
+        away_team = db.query(Teams).filter(Teams.team_id == match.away_team_id).first()
+
+        results.append({
+            "match_id": match.match_id,
+            "match_date": match.match_date,
+            "home_team_id": home_team.team_id,
+            "home_team_name": home_team.name,
+            "home_team_image": home_team.image_path,
+            "home_score": match.home_score,
+            "home_manager": home_team.manager,
+            "away_team_id": away_team.team_id,
+            "away_team_name": away_team.name,
+            "away_team_image": away_team.image_path,
+            "away_score": match.away_score,
+            "away_manager": away_team.manager,
+        })
+
+    return results
+
+
+# ───── Partido por ID ─────
+@router.get(
+    "/{match_id}",
+    response_model=MatchesBase,
+    summary="Get Match By ID",
+    description="Devuelve la información completa de un partido específico."
+)
+def get_match_by_id(match_id: int, db: Session = Depends(get_db)):
+    match = db.query(Matches).filter(Matches.match_id == match_id).first()
+    if not match:
+        raise HTTPException(status_code=404, detail="Match not found.")
+    return match
