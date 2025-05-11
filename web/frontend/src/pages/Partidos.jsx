@@ -1,8 +1,208 @@
+import { useEffect, useState, useRef } from "react";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import MatchFilterPanel from "../components/MatchFilterPanel";
+
 export default function Partidos() {
-    return (
-      <div className="p-8">
-        <h1 className="text-2xl font-bold">Vista de Partidos</h1>
+  const [matches, setMatches] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [centerIndex, setCenterIndex] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const scrollRef = useRef(null);
+  const lastDirection = useRef(0);
+
+  useEffect(() => {
+    fetch("http://localhost:8000/matches/rendered/all")
+      .then(res => res.json())
+      .then(data => {
+        const extended = [...data, ...data, ...data, ...data, ...data];
+        setMatches(extended);
+        setCenterIndex(Math.floor(extended.length / 2));
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const applyFilters = (filters) => {
+    setLoading(true);
+
+    const params = new URLSearchParams();
+    if (filters.leagueId) params.append("league_id", filters.leagueId);
+    if (filters.teamId) params.append("team_id", filters.teamId);
+    if (filters.fromDate) params.append("from_date", filters.fromDate);
+    if (filters.toDate) params.append("to_date", filters.toDate);
+    if (filters.outcome) params.append("score", filters.outcome);
+
+    fetch(`http://localhost:8000/matches/filter?${params.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
+        const extended = [...data, ...data, ...data, ...data, ...data];
+        setMatches(extended);
+        setCenterIndex(Math.floor(extended.length / 2));
+        setTimeout(() => {
+          scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      })
+      .catch(() => setMatches([]))
+      .finally(() => setLoading(false));
+  };
+
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    setStartX(e.pageX);
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    const deltaX = e.pageX - startX;
+    if (Math.abs(deltaX) > 40) {
+      lastDirection.current = Math.sign(deltaX);
+      setCenterIndex((prev) => prev - lastDirection.current);
+      setStartX(e.pageX);
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const handleArrowClick = (direction) => {
+    setCenterIndex((prev) => prev + direction);
+  };
+
+  const visible = matches.slice(centerIndex - 7, centerIndex + 8);
+
+  return (
+    <>
+      <Navbar />
+
+      <div className="pt-24 px-6 pb-4 flex justify-center bg-black">
+        <button
+          className="btn btn-primary rounded-full"
+          onClick={() => setShowFilters(true)}
+        >
+          Filtros
+        </button>
       </div>
-    );
-  }
-  
+
+      {/* Panel de filtros */}
+      <MatchFilterPanel
+        show={showFilters}
+        onClose={() => setShowFilters(false)}
+        onApply={applyFilters}
+      />
+
+      {/* Carrusel de partidos */}
+      <div
+        className="relative w-full px-6 overflow-visible flex items-center justify-center bg-gradient-to-b from-black via-neutral to-base-300"
+        ref={scrollRef}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        style={{
+          cursor: isDragging ? "grabbing" : "grab",
+          minHeight: "700px",
+          paddingTop: "6rem",
+          paddingBottom: "6rem",
+        }}
+      >
+        <button
+          onClick={() => handleArrowClick(-1)}
+          className="absolute left-4 z-50 btn btn-circle btn-outline text-xl"
+        >
+          ❮
+        </button>
+        <button
+          onClick={() => handleArrowClick(1)}
+          className="absolute right-4 z-50 btn btn-circle btn-outline text-xl"
+        >
+          ❯
+        </button>
+
+        {loading ? (
+          <div className="flex gap-2 items-center justify-center">
+            <span className="loading loading-ring loading-xs"></span>
+            <span className="loading loading-ring loading-sm"></span>
+            <span className="loading loading-ring loading-md"></span>
+            <span className="loading loading-ring loading-lg"></span>
+            <span className="loading loading-ring loading-xl"></span>
+          </div>
+        ) : (
+          <div
+            className="flex items-center justify-center gap-0 relative"
+            style={{ perspective: "2500px" }}
+          >
+            {visible.map((match, i) => {
+              const offset = i - 7;
+              const zIndex = 100 - Math.abs(offset);
+              const scale = offset === 0 ? 1 : 0.85;
+              const translateX = offset * 180;
+              const translateZ = -Math.abs(offset) * 130;
+              const rotateY = offset * -10;
+              const opacity = Math.abs(offset) > 6 ? 0 : 1;
+
+              return (
+                <div
+                  key={`${match.match_id}-${i}-${centerIndex}`}
+                  className="transition-transform transition-opacity duration-500 absolute"
+                  style={{
+                    transform: `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                    transformStyle: "preserve-3d",
+                    zIndex,
+                    opacity,
+                    width: "378px",
+                    height: "468px",
+                    pointerEvents: offset === 0 ? "auto" : "none",
+                  }}
+                >
+                  <div className="bg-black shadow-2xl rounded-3xl overflow-hidden border border-red-600 h-full relative flex flex-col">
+                    <div className="text-center text-sm text-white opacity-70 font-medium pt-7 z-10">
+                      {new Date(match.match_date).toLocaleDateString()}
+                    </div>
+                    <div className="text-center text-3xl font-semibold text-white pt-5 z-10">
+                      {match.home_team_name}
+                    </div>
+                    <div className="flex w-full relative flex-[0_0_200px]">
+                      <div className="w-1/2 h-full relative">
+                        {match.home_team_image && (
+                          <img
+                            src={match.home_team_image}
+                            alt="Home Team"
+                            className="absolute inset-0 w-full h-full object-contain object-center opacity-90 scale-90 pointer-events-none"
+                          />
+                        )}
+                      </div>
+                      <div className="w-1/2 h-full relative">
+                        {match.away_team_image && (
+                          <img
+                            src={match.away_team_image}
+                            alt="Away Team"
+                            className="absolute inset-0 w-full h-full object-contain object-center opacity-90 scale-90 pointer-events-none"
+                          />
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-center text-3xl font-semibold text-white z-10">
+                      {match.away_team_name}
+                    </div>
+                    <div className="text-center text-3xl font-extrabold text-red-600 pt-[15px] z-10">
+                      {match.home_score} - {match.away_score}
+                    </div>
+                    <div className="text-center text-l opacity-70 text-white pt-2 z-10">
+                      Entrenadores: {match.home_manager} / {match.away_manager}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="h-32 bg-base-300" />
+      <Footer />
+    </>
+  );
+}

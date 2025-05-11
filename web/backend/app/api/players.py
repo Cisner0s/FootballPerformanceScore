@@ -1,6 +1,6 @@
 # backend/app/api/players.py
 from fastapi import APIRouter, HTTPException, Depends, Query
-from sqlalchemy import Float, func, or_
+from sqlalchemy import Float, and_, func, or_
 from sqlalchemy.orm import Session
 from typing import List
 from sqlalchemy import func, union_all
@@ -194,11 +194,30 @@ def get_unique_nationalities(db: Session = Depends(get_db)):
     return [n[0] for n in result]
 
 
+
 @router.get("/birth_range", summary="Get Birth Date Range")
 def get_birth_date_range(db: Session = Depends(get_db)):
-    min_date = db.query(func.min(Players.birth_date)).scalar()
-    max_date = db.query(func.max(Players.birth_date)).scalar()
-    return { "min": min_date.isoformat() if min_date else "", "max": max_date.isoformat() if max_date else "" }
+    try:
+        # Excluir fechas inválidas explícitamente en la query
+        valid_dates = db.query(Players.birth_date).filter(
+            and_(
+                Players.birth_date.isnot(None),
+                Players.birth_date > "1900-01-01"
+            )
+        )
+
+        min_date = db.query(func.min(Players.birth_date)).filter(Players.birth_date > "1900-01-01").scalar()
+        max_date = db.query(func.max(Players.birth_date)).filter(Players.birth_date > "1900-01-01").scalar()
+
+        return {
+            "min": min_date.isoformat() if min_date else "",
+            "max": max_date.isoformat() if max_date else ""
+        }
+
+    except Exception as e:
+        print(f"Error in /players/birth_range: {e}")
+        raise HTTPException(status_code=500, detail="Error computing birth date range.")
+
 
 @router.get(
     "/{player_id}/positions",
