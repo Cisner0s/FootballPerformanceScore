@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from backend.app.db.database import SessionLocal
-from backend.app.db.models import FieldPlayerRatings, GoalkeeperRatings, Matches, PlayerPositionsInMatch, Players, Positions, Roles, Teams, MatchMetrics
+from backend.app.db.models import FieldPlayerRatings, GoalkeeperRatings, Matches, PlayerPositionsInMatch, Players, PositionRoles, Positions, Roles, Stats, Teams, MatchMetrics
 from backend.app.schemas.matches import MatchesBase
 from backend.app.schemas.auxiliary_metrics import MatchMetricsBase
 
@@ -122,11 +122,10 @@ def get_all_rendered_matches(db: Session = Depends(get_db)):
 
     return results
 
-# Informacion completa para un partido.
 @router.get(
     "/{match_id}/render-data",
     summary="Get Full Match Render Data",
-    description="Devuelve todos los datos necesarios para pintar el campo: jugadores, posiciones, roles, valoraciones, equipos, resultado.",
+    description="Devuelve todos los datos necesarios para pintar el campo: jugadores, posiciones, roles por posición, valoraciones, equipos, resultado.",
 )
 def get_render_data(match_id: int, db: Session = Depends(get_db)):
     match = db.query(Matches).filter(Matches.match_id == match_id).first()
@@ -136,53 +135,153 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
     home_team = db.query(Teams).filter(Teams.team_id == match.home_team_id).first()
     away_team = db.query(Teams).filter(Teams.team_id == match.away_team_id).first()
 
-    # Obtener valoraciones
-    fpr = (
-        db.query(FieldPlayerRatings, Players, Roles)
-        .join(Players, FieldPlayerRatings.player_id == Players.player_id)
-        .join(Roles, FieldPlayerRatings.role_id == Roles.role_id)
-        .filter(FieldPlayerRatings.match_id == match_id)
-        .all()
-    )
-
-    gkr = (
-        db.query(GoalkeeperRatings, Players, Roles)
-        .join(Players, GoalkeeperRatings.player_id == Players.player_id)
-        .join(Roles, GoalkeeperRatings.role_id == Roles.role_id)
-        .filter(GoalkeeperRatings.match_id == match_id)
-        .all()
-    )
-
     # Obtener posiciones jugadas
     raw_positions = (
-        db.query(PlayerPositionsInMatch.player_id, Positions.abbreviation)
+        db.query(
+            PlayerPositionsInMatch.player_id,
+            Positions.position_id,
+            Positions.abbreviation
+        )
         .join(Positions, PlayerPositionsInMatch.position_id == Positions.position_id)
         .filter(PlayerPositionsInMatch.match_id == match_id)
         .all()
     )
 
-    positions_by_player = defaultdict(list)
-    for player_id, abbreviation in raw_positions:
-        positions_by_player[player_id].append(abbreviation)
+    positions_map = defaultdict(list)
+    position_ids_map = defaultdict(set)
+    for player_id, position_id, abbr in raw_positions:
+        positions_map[player_id].append({"position_id": position_id, "abbreviation": abbr})
+        position_ids_map[player_id].add(position_id)
 
-    def format_player(player, rating, role, type_):
-        return {
-            "player_id": player.player_id,
-            "name": f"{player.first_name} {player.last_name}",
-            "team_id": player.team_id,
+    # Roles por posición
+    position_roles = (
+        db.query(PositionRoles, Roles)
+        .join(Roles, PositionRoles.role_id == Roles.role_id)
+        .all()
+    )
+    roles_by_position = defaultdict(list)
+    for pr, role in position_roles:
+        roles_by_position[pr.position_id].append({
+            "role_id": role.role_id,
             "role_name": role.name,
-            "rating": rating.rating,
-            "positions": positions_by_player.get(player.player_id, []),
-            "type": type_,
-        }
+            "role_name_es": role.name_es
+        })
 
-    players_data = []
+    # Valoraciones jugadores de campo + stats
+    field_ratings = (
+        db.query(FieldPlayerRatings, Players, Stats)
+        .join(Players, FieldPlayerRatings.player_id == Players.player_id)
+        .outerjoin(
+            Stats,
+            (Stats.player_id == FieldPlayerRatings.player_id) &
+            (Stats.match_id == FieldPlayerRatings.match_id)
+        )
+        .filter(FieldPlayerRatings.match_id == match_id)
+        .all()
+    )
 
-    for rating, player, role in fpr:
-        players_data.append(format_player(player, rating, role, "fieldplayer"))
+    # Valoraciones porteros + stats
+    gk_ratings = (
+        db.query(GoalkeeperRatings, Players, Stats)
+        .join(Players, GoalkeeperRatings.player_id == Players.player_id)
+        .outerjoin(
+            Stats,
+            (Stats.player_id == GoalkeeperRatings.player_id) &
+            (Stats.match_id == GoalkeeperRatings.match_id)
+        )
+        .filter(GoalkeeperRatings.match_id == match_id)
+        .all()
+    )
 
-    for rating, player, role in gkr:
-        players_data.append(format_player(player, rating, role, "goalkeeper"))
+    players_data = {}
+
+    # Jugadores de campo
+    for rating, player, stats in field_ratings:
+        pid = player.player_id
+        if pid not in players_data:
+            players_data[pid] = {
+                "player_id": pid,
+                "name": f"{player.first_name} {player.last_name}",
+                "image_path": player.image_path,
+                "team_id": player.team_id,
+                "type": "fieldplayer",
+                "positions": [],
+                "stats": {
+                    "stats_id": stats.stats_id if stats else None,
+                    "jersey_number": stats.jersey_number if stats else None,
+                    "minutes_played": stats.minutes_played if stats else None,
+                    "goals": stats.goals if stats else None,
+                    "assists": stats.assists if stats else None,
+                    "yellow_cards": stats.yellow_cards if stats else None,
+                    "red_cards": stats.red_cards if stats else None,
+                    "created_at": stats.created_at.isoformat() if stats and stats.created_at else None,
+                }
+            }
+
+        for pos in positions_map.get(pid, []):
+            pos_id = pos["position_id"]
+            abbr = pos["abbreviation"]
+
+            existing = next((p for p in players_data[pid]["positions"] if p["abbreviation"] == abbr), None)
+            if not existing:
+                players_data[pid]["positions"].append({
+                    "abbreviation": abbr,
+                    "roles": []
+                })
+                existing = players_data[pid]["positions"][-1]
+
+            for role in roles_by_position[pos_id]:
+                if role["role_id"] == rating.role_id:
+                    existing["roles"].append({
+                        "role_id": role["role_id"],
+                        "role_name": role["role_name"],
+                        "role_name_es": role["role_name_es"],
+                        "rating": float(rating.rating)
+                    })
+
+    # Porteros
+    for rating, player, stats in gk_ratings:
+        pid = player.player_id
+        if pid not in players_data:
+            players_data[pid] = {
+                "player_id": pid,
+                "name": f"{player.first_name} {player.last_name}",
+                "image_path": player.image_path,
+                "team_id": player.team_id,
+                "type": "goalkeeper",
+                "positions": [],
+                "stats": {
+                    "stats_id": stats.stats_id if stats else None,
+                    "jersey_number": stats.jersey_number if stats else None,
+                    "minutes_played": stats.minutes_played if stats else None,
+                    "goals": stats.goals if stats else None,
+                    "assists": stats.assists if stats else None,
+                    "yellow_cards": stats.yellow_cards if stats else None,
+                    "red_cards": stats.red_cards if stats else None,
+                    "created_at": stats.created_at.isoformat() if stats and stats.created_at else None,
+                }
+            }
+
+        for pos in positions_map.get(pid, []):
+            pos_id = pos["position_id"]
+            abbr = pos["abbreviation"]
+
+            existing = next((p for p in players_data[pid]["positions"] if p["abbreviation"] == abbr), None)
+            if not existing:
+                players_data[pid]["positions"].append({
+                    "abbreviation": abbr,
+                    "roles": []
+                })
+                existing = players_data[pid]["positions"][-1]
+
+            for role in roles_by_position[pos_id]:
+                if role["role_id"] == rating.role_id:
+                    existing["roles"].append({
+                        "role_id": role["role_id"],
+                        "role_name": role["role_name"],
+                        "role_name_es": role["role_name_es"],
+                        "rating": float(rating.rating)
+                    })
 
     return {
         "match_id": match.match_id,
@@ -192,15 +291,17 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
             "team_id": home_team.team_id,
             "name": home_team.name,
             "manager": home_team.manager,
+            "image_path": home_team.image_path,
             "score": match.home_score,
         },
         "away_team": {
             "team_id": away_team.team_id,
             "name": away_team.name,
             "manager": away_team.manager,
+            "image_path": away_team.image_path,
             "score": match.away_score,
         },
-        "players": players_data
+        "players": list(players_data.values())
     }
 
 @router.get("/date-range")

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import MatchFilterPanel from "../components/MatchFilterPanel";
@@ -12,6 +13,7 @@ export default function Partidos() {
   const [startX, setStartX] = useState(0);
   const scrollRef = useRef(null);
   const lastDirection = useRef(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetch("http://localhost:8000/matches/rendered/all")
@@ -156,6 +158,8 @@ const visible = matches.length === 1 ? matches : matches.slice(centerIndex - 7, 
                     height: "468px",
                     pointerEvents: offset === 0 ? "auto" : "none",
                   }}
+                  onClick={() => offset === 0 && navigate(`/match/${match.match_id}`)}
+
                 >
                   <div className="bg-black shadow-2xl rounded-3xl overflow-hidden border border-red-600 h-full relative flex flex-col">
                     <div className="text-center text-sm text-white opacity-70 font-medium pt-7 z-10">
