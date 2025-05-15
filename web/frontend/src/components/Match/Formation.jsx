@@ -26,7 +26,7 @@ function getRatingColor(rating) {
   return "#C0392B";
 }
 
-function renderLine(players = [], lineClass = "", applyCurve = false) {
+function renderLine(players = [], lineClass = "", applyCurve = false, onPlayerClick) {
   const left = [], center = [], right = [];
 
   for (const player of players) {
@@ -36,17 +36,12 @@ function renderLine(players = [], lineClass = "", applyCurve = false) {
     else center.push(player);
   }
 
-  const orderedLeft = left.sort((a, b) =>
-    getPositionPriority(a.selected_position) - getPositionPriority(b.selected_position)
-  );
-  const orderedCenter = center.sort((a, b) =>
-    getPositionPriority(a.selected_position) - getPositionPriority(b.selected_position)
-  );
-  const orderedRight = right.sort((a, b) =>
-    getPositionPriority(a.selected_position) - getPositionPriority(b.selected_position)
-  );
+  const ordered = [
+    ...left.sort((a, b) => getPositionPriority(a.selected_position) - getPositionPriority(b.selected_position)),
+    ...center.sort((a, b) => getPositionPriority(a.selected_position) - getPositionPriority(b.selected_position)),
+    ...right.sort((a, b) => getPositionPriority(a.selected_position) - getPositionPriority(b.selected_position))
+  ];
 
-  const ordered = [...orderedLeft, ...orderedCenter, ...orderedRight];
   const mid = (ordered.length - 1) / 2;
 
   return (
@@ -62,7 +57,7 @@ function renderLine(players = [], lineClass = "", applyCurve = false) {
         const isGoalkeeper = player.selected_position === "GK";
 
         const tooltipContent = (
-        <div className="bg-neutral-900 text-white text-xs rounded-md p-3 shadow-lg w-64 grid grid-cols-2 gap-x-2 gap-y-1 z-50">
+          <div className="bg-neutral-900 text-white text-xs rounded-md p-3 shadow-lg w-64 grid grid-cols-2 gap-x-2 gap-y-1 z-50">
             <div className="col-span-2 font-bold text-sm text-center">{player.name}</div>
             <div className="font-semibold">Posición:</div>
             <div>{player.selected_position}</div>
@@ -78,22 +73,20 @@ function renderLine(players = [], lineClass = "", applyCurve = false) {
             <div>{player.stats?.yellow_cards ?? 0}</div>
             <div className="font-semibold">Rojas:</div>
             <div>{player.stats?.red_cards ?? 0}</div>
-        </div>
+          </div>
         );
-
 
         return (
           <div
             key={index}
-            className="relative group flex flex-col items-center mx-4 transition-transform duration-300 hover:scale-105 hover:brightness-110"
+            className="relative group flex flex-col items-center mx-4 transition-transform duration-300 hover:scale-105 hover:brightness-110 cursor-pointer"
             style={{ transform: `translateY(${translateY}px)` }}
+            onClick={() => onPlayerClick?.(player)}
           >
-            {/* TOOLTIP */}
             <div className="absolute bottom-[105%] left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
               {tooltipContent}
             </div>
 
-            {/* RATING (arriba) */}
             {rating !== undefined && (
               <div
                 className="mb-1 px-2 py-0.5 rounded-full text-xs font-bold text-black"
@@ -103,14 +96,12 @@ function renderLine(players = [], lineClass = "", applyCurve = false) {
               </div>
             )}
 
-            {/* NOMBRE A LA DERECHA SOLO SI ES PORTERO */}
             {isGoalkeeper && (
               <div className="absolute -bottom-1 -right-16 text-sm text-white font-bold text-right w-20 leading-tight">
                 {formattedLabel}
               </div>
             )}
 
-            {/* AVATAR */}
             <img
               src={player.image_path || "/assets/Avatar.svg"}
               alt={player.name}
@@ -122,7 +113,6 @@ function renderLine(players = [], lineClass = "", applyCurve = false) {
               }}
             />
 
-            {/* NOMBRE DEBAJO SI NO ES PORTERO */}
             {!isGoalkeeper && (
               <div className="text-xs text-white font-bold mt-1 text-center max-w-[70px] leading-tight">
                 {formattedLabel}
@@ -135,7 +125,7 @@ function renderLine(players = [], lineClass = "", applyCurve = false) {
   );
 }
 
-export default function Formation({ goalkeeper, fieldPlayers, formation }) {
+export default function Formation({ goalkeeper, fieldPlayers, formation, onPlayerClick }) {
   const grouped = {
     goalkeeper: goalkeeper ? [goalkeeper] : [],
     defenders: [],
@@ -157,11 +147,16 @@ export default function Formation({ goalkeeper, fieldPlayers, formation }) {
   }
 
   return (
-    <>
-      {renderLine(grouped.attackers, "top-[13%]", false)}
-      {renderLine(grouped.midfielders, "top-[33%]", true)}
-      {renderLine(grouped.defenders, "top-[53%]", true)}
-      {renderLine(grouped.goalkeeper, "top-[68%]", false)}
-    </>
+    <div className="relative w-full">
+      <img
+        src="/assets/Campo de futbol.png"
+        alt="Campo"
+        className="w-full h-auto rounded-md"
+      />
+      {renderLine(grouped.attackers, "top-[13%]", false, onPlayerClick)}
+      {renderLine(grouped.midfielders, "top-[33%]", true, onPlayerClick)}
+      {renderLine(grouped.defenders, "top-[53%]", true, onPlayerClick)}
+      {renderLine(grouped.goalkeeper, "top-[68%]", false, onPlayerClick)}
+    </div>
   );
 }
