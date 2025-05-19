@@ -135,7 +135,6 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
     home_team = db.query(Teams).filter(Teams.team_id == match.home_team_id).first()
     away_team = db.query(Teams).filter(Teams.team_id == match.away_team_id).first()
 
-    # Obtener posiciones jugadas
     raw_positions = (
         db.query(
             PlayerPositionsInMatch.player_id,
@@ -153,7 +152,6 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
         positions_map[player_id].append({"position_id": position_id, "abbreviation": abbr})
         position_ids_map[player_id].add(position_id)
 
-    # Roles por posición
     position_roles = (
         db.query(PositionRoles, Roles)
         .join(Roles, PositionRoles.role_id == Roles.role_id)
@@ -167,27 +165,23 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
             "role_name_es": role.name_es
         })
 
-    # Valoraciones jugadores de campo + stats
     field_ratings = (
         db.query(FieldPlayerRatings, Players, Stats)
         .join(Players, FieldPlayerRatings.player_id == Players.player_id)
         .outerjoin(
             Stats,
-            (Stats.player_id == FieldPlayerRatings.player_id) &
-            (Stats.match_id == FieldPlayerRatings.match_id)
+            (Stats.player_id == FieldPlayerRatings.player_id) & (Stats.match_id == FieldPlayerRatings.match_id)
         )
         .filter(FieldPlayerRatings.match_id == match_id)
         .all()
     )
 
-    # Valoraciones porteros + stats
     gk_ratings = (
         db.query(GoalkeeperRatings, Players, Stats)
         .join(Players, GoalkeeperRatings.player_id == Players.player_id)
         .outerjoin(
             Stats,
-            (Stats.player_id == GoalkeeperRatings.player_id) &
-            (Stats.match_id == GoalkeeperRatings.match_id)
+            (Stats.player_id == GoalkeeperRatings.player_id) & (Stats.match_id == GoalkeeperRatings.match_id)
         )
         .filter(GoalkeeperRatings.match_id == match_id)
         .all()
@@ -195,7 +189,6 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
 
     players_data = {}
 
-    # Jugadores de campo
     for rating, player, stats in field_ratings:
         pid = player.player_id
         if pid not in players_data:
@@ -215,6 +208,14 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
                     "yellow_cards": stats.yellow_cards if stats else None,
                     "red_cards": stats.red_cards if stats else None,
                     "created_at": stats.created_at.isoformat() if stats and stats.created_at else None,
+                },
+                "ratings": {
+                    "defensive_performance": float(rating.defensive_performance) if rating.defensive_performance is not None else None,
+                    "offensive_contribution": float(rating.offensive_contribution) if rating.offensive_contribution is not None else None,
+                    "dribbling_and_carrying": float(rating.dribbling_and_carrying) if rating.dribbling_and_carrying is not None else None,
+                    "playmaking": float(rating.playmaking) if rating.playmaking is not None else None,
+                    "reliability": float(rating.reliability) if rating.reliability is not None else None,
+                    "discipline": float(rating.discipline) if rating.discipline is not None else None,
                 }
             }
 
@@ -239,7 +240,6 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
                         "rating": float(rating.rating)
                     })
 
-    # Porteros
     for rating, player, stats in gk_ratings:
         pid = player.player_id
         if pid not in players_data:
@@ -259,6 +259,14 @@ def get_render_data(match_id: int, db: Session = Depends(get_db)):
                     "yellow_cards": stats.yellow_cards if stats else None,
                     "red_cards": stats.red_cards if stats else None,
                     "created_at": stats.created_at.isoformat() if stats and stats.created_at else None,
+                },
+                "ratings": {
+                    "basic_performance": float(rating.basic_performance) if rating.basic_performance is not None else None,
+                    "out_of_area_actions": float(rating.out_of_area_actions) if rating.out_of_area_actions is not None else None,
+                    "footwork": float(rating.footwork) if rating.footwork is not None else None,
+                    "reliability": float(rating.reliability) if rating.reliability is not None else None,
+                    "discipline": float(rating.discipline) if rating.discipline is not None else None,
+                    "offensive_participation": float(rating.offensive_participation) if rating.offensive_participation is not None else None,
                 }
             }
 

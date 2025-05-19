@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function PlayerModal({ playerId, onClose }) {
   const [player, setPlayer] = useState(null);
@@ -6,6 +7,8 @@ export default function PlayerModal({ playerId, onClose }) {
   const [positionsInMatch, setPositionsInMatch] = useState([]);
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!playerId) return;
@@ -124,7 +127,10 @@ export default function PlayerModal({ playerId, onClose }) {
                 <button
                   key={match.match_id}
                   className="w-full relative bg-base-200 hover:bg-primary/20 transition rounded-lg p-3 flex items-center justify-between text-left"
-                  onClick={() => console.log(`Ir a /matches/${match.match_id}`)}
+                  onClick={() => {
+                    onClose();
+                    navigate(`/match/${match.match_id}`);
+                  }}
                 >
                   <div className="flex items-center gap-2">
                     {match.home_team_image && (
@@ -156,23 +162,21 @@ export default function PlayerModal({ playerId, onClose }) {
 
         {/* Right panel */}
         <div className="w-1/3 bg-base-200 flex items-center justify-center relative overflow-hidden">
-            {/* Escudo de fondo */}
-            {player.team?.image_path && (
-                <img
-                src={player.team.image_path}
-                alt="Fondo escudo"
-                className="absolute inset-0 w-full h-full object-cover object-center opacity-50 blur-sm scale-[1.4] pointer-events-none"
-                />
-            )}
+          {player.team?.image_path && (
+            <img
+              src={player.team.image_path}
+              alt="Fondo escudo"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-50 blur-sm scale-[1.4] pointer-events-none"
+            />
+          )}
 
-            {/* Imagen del jugador */}
-            <div className="relative z-10">
-                <img
-                src={player.image_path || "/assets/Avatar.svg"}
-                alt="Jugador"
-                className="w-48 h-48 object-cover rounded-full ring-4 ring-primary ring-offset-2 shadow-xl"
-                />
-            </div>
+          <div className="relative z-10">
+            <img
+              src={player.image_path || "/assets/Avatar.svg"}
+              alt="Jugador"
+              className="w-48 h-48 object-cover rounded-full ring-4 ring-primary ring-offset-2 shadow-xl"
+            />
+          </div>
         </div>
       </div>
     </div>

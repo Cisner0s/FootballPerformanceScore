@@ -6,7 +6,8 @@ import Formation from "../components/Match/Formation";
 import MatchHeader from "../components/Match/MatchHeader";
 import BenchPlayers from "../components/Match/BenchPlayers";
 import PlayerPanel from "../components/Match/PlayerPanel";
-import PlayerModal from "../components/PlayerModal"; // <- asegúrate de tenerlo
+import PlayerModal from "../components/PlayerModal";
+import PlayerStatsPanel from "../components/Match/PlayerStatsPanel";
 import { mapPositionsToLines } from "../utils/positionsMapping";
 
 export default function DetallesPartido() {
@@ -14,8 +15,10 @@ export default function DetallesPartido() {
   const [matchData, setMatchData] = useState(null);
   const [viewingTeam, setViewingTeam] = useState("home");
 
-  const [selectedPlayer, setSelectedPlayer] = useState(null);
+  const [selectedPlayer, setSelectedPlayer] = useState(null); // para panel lateral
+  const [statsPlayer, setStatsPlayer] = useState(null); // para estadísticas
   const [showPlayerModal, setShowPlayerModal] = useState(false);
+  const [showStats, setShowStats] = useState(false);
 
   const [goalkeeper, setGoalkeeper] = useState(null);
   const [fieldPlayers, setFieldPlayers] = useState([]);
@@ -140,6 +143,14 @@ export default function DetallesPartido() {
   const handleShowPlayerModal = (player) => {
     setSelectedPlayer(player);
     setShowPlayerModal(true);
+    setShowStats(false);
+  };
+
+  const handleShowStats = () => {
+    setStatsPlayer(selectedPlayer);
+    setShowStats(true);
+    setSelectedPlayer(null);
+    setShowPlayerModal(false);
   };
 
   return (
@@ -174,6 +185,18 @@ export default function DetallesPartido() {
             </div>
           </div>
         </div>
+
+        {showStats && statsPlayer && (
+          <PlayerStatsPanel
+            playerId={statsPlayer.player_id}
+            matchId={matchId}
+            player={statsPlayer}
+            onClose={() => {
+              setShowStats(false);
+              setStatsPlayer(null);
+            }}
+          />
+        )}
       </div>
 
       <Footer />
@@ -184,13 +207,14 @@ export default function DetallesPartido() {
         onClose={() => setSelectedPlayer(null)}
         onConfirm={handleConfirmChanges}
         onShowModal={handleShowPlayerModal}
+        onShowStats={handleShowStats}
       />
 
       {showPlayerModal && selectedPlayer && (
-      <PlayerModal
-        playerId={selectedPlayer?.player_id}
-        onClose={() => setShowPlayerModal(false)}
-      />
+        <PlayerModal
+          playerId={selectedPlayer?.player_id}
+          onClose={() => setShowPlayerModal(false)}
+        />
       )}
     </>
   );

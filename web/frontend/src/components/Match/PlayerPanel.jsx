@@ -1,6 +1,42 @@
 import React, { useState, useEffect } from "react";
+import {
+  Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip
+} from "recharts";
 
-export default function PlayerPanel({ player, isOpen, onClose, onConfirm, onShowModal }) {
+function getRatingColor(rating) {
+  if (rating >= 9.0) return "#1E90FF";
+  if (rating >= 8.5) return "#27AE60";
+  if (rating >= 8.0) return "#2ECC71";
+  if (rating >= 7.5) return "#82E0AA";
+  if (rating >= 7.0) return "#A9DFBF";
+  if (rating >= 6.5) return "#F7DC6F";
+  if (rating >= 6.0) return "#F4D03F";
+  if (rating >= 5.5) return "#F8C471";
+  if (rating >= 5.0) return "#F5B041";
+  return "#C0392B";
+}
+
+const metricNameMap = {
+  defensive_performance: "Defensivo",
+  offensive_contribution: "Ofensivo",
+  dribbling_and_carrying: "Conducción",
+  playmaking: "Distribución",
+  reliability: "Fiabilidad",
+  discipline: "Disciplina",
+  basic_performance: "Básico",
+  out_of_area_actions: "Área rival",
+  footwork: "Pie",
+  offensive_participation: "Ofensivo"
+};
+
+export default function PlayerPanel({
+  player,
+  isOpen,
+  onClose,
+  onConfirm,
+  onShowModal,
+  onShowStats
+}) {
   const [selectedPosition, setSelectedPosition] = useState(null);
   const [availableRoles, setAvailableRoles] = useState([]);
   const [selectedRoleId, setSelectedRoleId] = useState(null);
@@ -15,7 +51,6 @@ export default function PlayerPanel({ player, isOpen, onClose, onConfirm, onShow
     }
   }, [player]);
 
-  // Cuando cambia la posición, actualiza los roles
   const handlePositionChange = (abbreviation) => {
     setSelectedPosition(abbreviation);
     const posData = player.positions.find((p) => p.abbreviation === abbreviation);
@@ -32,6 +67,15 @@ export default function PlayerPanel({ player, isOpen, onClose, onConfirm, onShow
   };
 
   if (!player) return null;
+
+  const chartData = player.ratings
+    ? Object.entries(player.ratings)
+        .filter(([, val]) => val !== null)
+        .map(([key, val]) => ({
+          subject: metricNameMap[key] || key,
+          value: parseFloat((val / 10).toFixed(2)),
+        }))
+    : [];
 
   return (
     <div
@@ -54,8 +98,9 @@ export default function PlayerPanel({ player, isOpen, onClose, onConfirm, onShow
           <img
             src={player.image_path || "/assets/Avatar.svg"}
             alt={player.name}
-            className="w-16 h-16 object-cover rounded-full border-2 border-white"
-          />
+            className="w-16 h-16 object-cover rounded-full border-2"
+            style={{ borderColor: getRatingColor(player.selected_role?.rating) }}    
+            />
           <div>
             <div className="font-bold text-sm">#{player.stats?.jersey_number}</div>
             <div className="text-xs text-gray-300">Minutos: {player.stats?.minutes_played}</div>
@@ -95,7 +140,7 @@ export default function PlayerPanel({ player, isOpen, onClose, onConfirm, onShow
           </select>
         </div>
 
-        {/* Estadísticas visuales */}
+        {/* Estadísticas rápidas */}
         <div className="grid grid-cols-2 gap-2 text-xs text-gray-300">
           <div className="flex items-center gap-2">
             <img src="/assets/icono_gol.png" className="w-4 h-4" />
@@ -114,6 +159,32 @@ export default function PlayerPanel({ player, isOpen, onClose, onConfirm, onShow
             Rojas: {player.stats?.red_cards ?? 0}
           </div>
         </div>
+
+        {/* Radar de ratings */}
+        {chartData.length > 0 && (
+          <div className="pt-4">
+            <h3 className="text-sm font-semibold mb-2">Perfil de rendimiento</h3>
+            <div className="w-full h-64">
+              <ResponsiveContainer>
+                <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData}>
+                  <PolarGrid stroke="#444" />
+                  <PolarAngleAxis dataKey="subject" tick={{ fill: "#ccc", fontSize: 10 }} />
+                  <Tooltip
+                    formatter={(value) => `${(value * 100).toFixed(1)} / 10`}
+                    contentStyle={{ backgroundColor: "#1f1f1f", borderColor: "#888" }}
+                  />
+                  <Radar
+                    name="Rating"
+                    dataKey="value"
+                    stroke={getRatingColor(player.selected_role?.rating)}
+                    fill={getRatingColor(player.selected_role?.rating)}
+                    fillOpacity={0.6}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Acciones */}
@@ -131,7 +202,10 @@ export default function PlayerPanel({ player, isOpen, onClose, onConfirm, onShow
           >
             Ver ficha
           </button>
-          <button className="btn btn-sm btn-outline w-1/2">
+          <button
+            className="btn btn-sm btn-outline w-1/2"
+            onClick={() => onShowStats()}
+          >
             Ver estadísticas
           </button>
         </div>
