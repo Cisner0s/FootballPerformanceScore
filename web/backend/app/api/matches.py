@@ -1,5 +1,7 @@
 from collections import defaultdict
+import os
 from fastapi import APIRouter, Depends, HTTPException
+from openai import OpenAI
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 from typing import List
@@ -400,15 +402,189 @@ def filter_matches(
     return results
 
 
-# ───── Partido por ID ─────
-@router.get(
-    "/{match_id}",
-    response_model=MatchesBase,
-    summary="Get Match By ID",
-    description="Devuelve la información completa de un partido específico."
-)
-def get_match_by_id(match_id: int, db: Session = Depends(get_db)):
-    match = db.query(Matches).filter(Matches.match_id == match_id).first()
-    if not match:
-        raise HTTPException(status_code=404, detail="Match not found.")
-    return match
+@router.get("/by_team_and_result")
+def get_matches_by_team_and_result(
+    team_id: int,
+    result: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    min_goals_for: Optional[int] = None,
+    db: Session = Depends(get_db)
+):
+    matches = db.query(Matches).filter(
+        or_(
+            Matches.home_team_id == team_id,
+            Matches.away_team_id == team_id
+        )
+    )
+
+    if from_date:
+        matches = matches.filter(Matches.match_date >= from_date)
+    if to_date:
+        matches = matches.filter(Matches.match_date <= to_date)
+
+    matches = matches.all()
+
+    def is_win(m):
+        return (m.home_team_id == team_id and m.home_score > m.away_score) or \
+               (m.away_team_id == team_id and m.away_score > m.home_score)
+
+    def is_loss(m):
+        return (m.home_team_id == team_id and m.home_score < m.away_score) or \
+               (m.away_team_id == team_id and m.away_score < m.home_score)
+
+    def is_draw(m):
+        return m.home_score == m.away_score
+
+    if result == "win":
+        matches = [m for m in matches if is_win(m)]
+    elif result == "loss":
+        matches = [m for m in matches if is_loss(m)]
+    elif result == "draw":
+        matches = [m for m in matches if is_draw(m)]
+
+    if min_goals_for:
+        matches = [m for m in matches if (
+            (m.home_team_id == team_id and m.home_score >= min_goals_for) or
+            (m.away_team_id == team_id and m.away_score >= min_goals_for)
+        )]
+
+    result_list = []
+    for m in matches:
+        home = db.query(Teams).filter(Teams.team_id == m.home_team_id).first()
+        away = db.query(Teams).filter(Teams.team_id == m.away_team_id).first()
+
+        result_list.append({
+            "match_id": m.match_id,
+            "match_date": m.match_date,
+            "home_team_name": home.name,
+            "home_team_image": home.image_path,
+            "home_score": m.home_score,
+            "away_team_name": away.name,
+            "away_team_image": away.image_path,
+            "away_score": m.away_score,
+        })
+
+    return result_list
+
+@router.get("/summary_by_team")
+def get_summary_by_team(team_id: int, db: Session = Depends(get_db)):
+    team = db.query(Teams).filter(Teams.team_id == team_id).first()
+    if not team:
+        raise HTTPException(status_code=404, detail="Team not found")
+
+    matches = db.query(Matches).filter(
+        or_(
+            Matches.home_team_id == team_id,
+            Matches.away_team_id == team_id
+        )
+    ).all()
+
+    total = len(matches)
+    wins = draws = losses = gf_total = ga_total = 0
+
+    for m in matches:
+        is_home = m.home_team_id == team_id
+        gf = m.home_score if is_home else m.away_score
+        ga = m.away_score if is_home else m.home_score
+
+        gf_total += gf
+        ga_total += ga
+
+        if gf > ga:
+            wins += 1
+        elif gf == ga:
+            draws += 1
+        else:
+            losses += 1
+
+    if total == 0:
+        return { "summary": f"No se encontraron partidos registrados para {team.name}." }
+
+    return {
+        "summary": (
+            f"{team.name} ha disputado {total} partido{'s' if total > 1 else ''}, "
+            f"con {wins} victoria{'s' if wins != 1 else ''}, "
+            f"{draws} empate{'s' if draws != 1 else ''} y "
+            f"{losses} derrota{'s' if losses != 1 else ''}. "
+            f"Ha marcado {gf_total} gol{'es' if gf_total != 1 else ''} "
+            f"y ha recibido {ga_total}."
+        )
+    }
+
+@router.get("/opinion_by_team")
+def get_opinion_by_team(team_id: int, db: Session = Depends(get_db)):
+    team = db.query(Teams).filter(Teams.team_id == team_id).first()
+    if not team:
+        raise HTTPException(status_code=404, detail="Team not found")
+
+    matches = db.query(Matches).filter(
+        or_(
+            Matches.home_team_id == team_id,
+            Matches.away_team_id == team_id
+        )
+    ).all()
+
+    total = len(matches)
+    wins = draws = losses = gf_total = ga_total = 0
+
+    for m in matches:
+        is_home = m.home_team_id == team_id
+        gf = m.home_score if is_home else m.away_score
+        ga = m.away_score if is_home else m.home_score
+
+        gf_total += gf
+        ga_total += ga
+
+        if gf > ga:
+            wins += 1
+        elif gf == ga:
+            draws += 1
+        else:
+            losses += 1
+
+    if total == 0:
+        return {
+            "summary": f"No se encontraron partidos registrados para {team.name}.",
+            "opinion": f"No es posible emitir una valoración sobre {team.name} sin datos suficientes."
+        }
+
+    summary_text = (
+        f"{team.name} ha disputado {total} partido{'s' if total != 1 else ''}, "
+        f"con {wins} victoria{'s' if wins != 1 else ''}, "
+        f"{draws} empate{'s' if draws != 1 else ''} y "
+        f"{losses} derrota{'s' if losses != 1 else ''}. "
+        f"Ha marcado {gf_total} gol{'es' if gf_total != 1 else ''} "
+        f"y ha recibido {ga_total}."
+    )
+
+    # GPT evaluation
+    try:
+        client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+        prompt = (
+            "Eres un experto en análisis de fútbol. Dado este resumen estadístico de un equipo, "
+            "haz una valoración cualitativa del rendimiento, comparándolo con el nivel histórico "
+            "del equipo si es posible.\n\n"
+            "Resumen:\n"
+            f"{summary_text}\n\n"
+            "Respuesta:"
+        )
+
+        response = client.chat.completions.create(
+            model="gpt-4",
+            messages=[
+                { "role": "system", "content": "Analista deportivo experto" },
+                { "role": "user", "content": prompt }
+            ]
+        )
+
+        opinion = response.choices[0].message.content.strip()
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error generando valoración: {e}")
+
+    return {
+        "summary": summary_text,
+        "opinion": opinion
+    }

@@ -7,6 +7,7 @@ import Jugadores from "../pages/Jugadores";
 import MatchDetail from "../pages/DetallesPartido";
 import Graficas from "../pages/Graficas";
 import Info from "../pages/Informacion";
+import FloatingNLPButton from "../components/FloatingNLPButton";
 
 export default function AppRouter() {
   return (
@@ -21,6 +22,7 @@ export default function AppRouter() {
         <Route path="/informacion" element={<Info />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <FloatingNLPButton />
     </BrowserRouter>
   );
 }
