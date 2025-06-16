@@ -5,6 +5,8 @@ import Ligas from "../pages/Ligas";
 import NotFound from "../pages/NotFound";
 import Jugadores from "../pages/Jugadores";
 import MatchDetail from "../pages/DetallesPartido";
+import Graficas from "../pages/Graficas";
+import Info from "../pages/Informacion";
 
 export default function AppRouter() {
   return (
@@ -15,6 +17,8 @@ export default function AppRouter() {
         <Route path="/ligas" element={<Ligas />} />
         <Route path="/jugadores" element={<Jugadores />} />
         <Route path="/match/:matchId" element={<MatchDetail />} />
+        <Route path="/graficas" element={<Graficas />} />
+        <Route path="/informacion" element={<Info />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

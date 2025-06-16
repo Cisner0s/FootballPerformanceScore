@@ -5,7 +5,6 @@ import Footer from "../components/Footer";
 import { themeChange } from "theme-change";
 
 export default function Home() {
-  const [visibleSection, setVisibleSection] = useState(null);
   const [showFooter, setShowFooter] = useState(false);
 
   useEffect(() => {
@@ -22,11 +21,6 @@ export default function Home() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [showFooter]);
 
-
-  const handleClick = (section) => {
-    setVisibleSection((prev) => (prev === section ? null : section));
-  };
-
   const items = [
     {
       title: "JUGADORES",
@@ -41,12 +35,12 @@ export default function Home() {
     {
       title: "INFORMACION",
       image: "/assets/informacion.jpg",
-      onClick: () => handleClick("informacion"),
+      to: "/informacion",
     },
     {
       title: "GRAFICAS",
       image: "/assets/graficas.jpg",
-      onClick: () => handleClick("graficas"),
+      to: "/graficas",
     },
     {
       title: "PARTIDOS",
@@ -77,27 +71,6 @@ export default function Home() {
             <CardHome {...items[4]} className="rounded-bl-2xl" />
           </div>
         </div>
-
-        {visibleSection === "jugadores" && (
-          <div className="max-w-5xl mx-auto mt-12 bg-base-100 text-base-content p-8 rounded shadow-lg">
-            <h2 className="text-xl font-semibold mb-4">Jugadores</h2>
-            <p>Aquí irán el buscador, los filtros y los jugadores destacados...</p>
-          </div>
-        )}
-
-        {visibleSection === "graficas" && (
-          <div className="max-w-5xl mx-auto mt-12 bg-base-100 text-base-content p-8 rounded shadow-lg">
-            <h2 className="text-xl font-semibold mb-4">Gráficas</h2>
-            <p>Filtros y gráfica de barras se mostrarán aquí...</p>
-          </div>
-        )}
-
-        {visibleSection === "informacion" && (
-          <div className="max-w-5xl mx-auto mt-12 bg-base-100 text-base-content p-8 rounded shadow-lg">
-            <h2 className="text-xl font-semibold mb-4">Información</h2>
-            <p>Panel con imágenes y texto explicativo...</p>
-          </div>
-        )}
       </div>
 
   {<Footer className="opacity-0 animate-fadein" />}

@@ -14,6 +14,7 @@ export default defineConfig({
       '/positions': 'http://localhost:8000',
       '/positions_in_match': 'http://localhost:8000',
       '/matches': 'http://localhost:8000',
+      '/ratings': 'http://localhost:8000', 
     },
   },
 })

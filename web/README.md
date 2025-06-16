@@ -20,6 +20,36 @@ All modules (scraping, metric calculation, storage...) are executed locally and 
 
 ---
 
+### 💻 Local Development Setup
+
+To run the application locally, you need to launch both the backend (FastAPI) and the frontend (React + Vite). You can do this from two terminal windows using the following commands:
+
+#### 🔹 1. Launch the FastAPI Backend
+
+Desde la raíz del proyecto (`/web`):
+
+```bash
+cd ule-footballperformancescore\web
+uvicorn backend.app.main:app --reload
+```
+
+Esto iniciará el backend en: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+
+#### 🔹 2. Launch the React Frontend
+
+Desde la carpeta `frontend`:
+
+```bash
+cd ule-footballperformancescore\web\frontend
+npm run dev
+```
+
+Esto iniciará el frontend en: [http://localhost:5173](http://localhost:5173)
+
+> Asegúrate de tener MySQL corriendo en segundo plano y correctamente configurado, y que los endpoints como `/leagues`, `/teams`, etc., estén correctamente proxificados en `vite.config.js`.
+
+---
+
 ## 🔹 Technologies and Architecture
 
 * Two main components: **React frontend** and **FastAPI backend**, communicating via HTTP.

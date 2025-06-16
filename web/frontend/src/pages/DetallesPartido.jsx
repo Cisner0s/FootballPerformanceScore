@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import Formation from "../components/Match/Formation";
-import MatchHeader from "../components/Match/MatchHeader";
-import BenchPlayers from "../components/Match/BenchPlayers";
-import PlayerPanel from "../components/Match/PlayerPanel";
+import Formation from "../components/match/Formation";
+import MatchHeader from "../components/match/MatchHeader";
+import BenchPlayers from "../components/match/BenchPlayers";
+import PlayerPanel from "../components/match/PlayerPanel";
 import PlayerModal from "../components/PlayerModal";
-import PlayerStatsPanel from "../components/Match/PlayerStatsPanel";
+import PlayerStatsPanel from "../components/match/PlayerStatsPanel";
 import { mapPositionsToLines } from "../utils/positionsMapping";
 
 export default function DetallesPartido() {

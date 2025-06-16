@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from backend.app.db.database import SessionLocal
-from backend.app.db.models import FieldPlayerRatings, GoalkeeperRatings, Matches, Players, Roles, Teams
+from backend.app.db.models import FieldPlayerRatings, GoalkeeperRatings, Matches, Players, PositionRoles, Roles, Teams
 from backend.app.schemas.ratings import FieldPlayerRatingsBase, GoalkeeperRatingsBase
 
 router = APIRouter()
@@ -285,3 +285,224 @@ def get_goalkeeper_ratings_by_match_grouped_by_team(match_id: int, db: Session =
         })
 
     return grouped
+
+from fastapi import Query
+
+from fastapi import Query
+
+@router.get(
+    "/distribution/details/role/{role_id}",
+    summary="Get Detailed Rating Distribution By Role",
+    description="Devuelve detalles de todos los ratings bajo un mismo rol (campo o portero), incluyendo jugador, partido, rival y resultado.",
+)
+def get_rating_distribution_details_by_role(
+    role_id: int,
+    league_id: Optional[int] = Query(None),
+    team_id: Optional[int] = Query(None),
+    player_id: Optional[int] = Query(None),
+    db: Session = Depends(get_db)
+):
+    is_goalkeeper_role = db.query(PositionRoles).filter(
+        PositionRoles.role_id == role_id,
+        PositionRoles.position_id == 1  # Se asume que 1 es portero
+    ).first() is not None
+
+    if is_goalkeeper_role:
+        ratings = (
+            db.query(
+                GoalkeeperRatings.rating,
+                GoalkeeperRatings.match_id,
+                Matches.match_date,
+                GoalkeeperRatings.player_id,
+                Players.first_name,
+                Players.last_name,
+                Players.image_path,
+                Teams.name.label("team_name"),
+                Teams.team_id.label("team_id"),
+                Matches.home_team_id,
+                Matches.away_team_id,
+                Matches.home_score,
+                Matches.away_score,
+                Roles.role_id,
+                Roles.name.label("role_name"),
+                Matches.match_code,
+            )
+            .join(Players, GoalkeeperRatings.player_id == Players.player_id)
+            .join(Teams, Players.team_id == Teams.team_id)
+            .join(Matches, GoalkeeperRatings.match_id == Matches.match_id)
+            .join(Roles, GoalkeeperRatings.role_id == Roles.role_id)
+            .filter(GoalkeeperRatings.role_id == role_id)
+            .filter(GoalkeeperRatings.rating.isnot(None))
+        )
+    else:
+        ratings = (
+            db.query(
+                FieldPlayerRatings.rating,
+                FieldPlayerRatings.match_id,
+                Matches.match_date,
+                FieldPlayerRatings.player_id,
+                Players.first_name,
+                Players.last_name,
+                Players.image_path,
+                Teams.name.label("team_name"),
+                Teams.team_id.label("team_id"),
+                Matches.home_team_id,
+                Matches.away_team_id,
+                Matches.home_score,
+                Matches.away_score,
+                Roles.role_id,
+                Roles.name.label("role_name"),
+                Matches.match_code,
+            )
+            .join(Players, FieldPlayerRatings.player_id == Players.player_id)
+            .join(Teams, Players.team_id == Teams.team_id)
+            .join(Matches, FieldPlayerRatings.match_id == Matches.match_id)
+            .join(Roles, FieldPlayerRatings.role_id == Roles.role_id)
+            .filter(FieldPlayerRatings.role_id == role_id)
+            .filter(FieldPlayerRatings.rating.isnot(None))
+        )
+
+    if league_id:
+        ratings = ratings.filter(Teams.league_id == league_id)
+    if team_id:
+        ratings = ratings.filter(Teams.team_id == team_id)
+    if player_id:
+        ratings = ratings.filter(Players.player_id == player_id)
+
+    results = ratings.all()
+
+    distribution = []
+
+    for r in results:
+        is_home = r.team_id == r.home_team_id
+        rival_team_id = r.away_team_id if is_home else r.home_team_id
+        rival_team = db.query(Teams).filter(Teams.team_id == rival_team_id).first()
+        rival_name = rival_team.name if rival_team else "Desconocido"
+        result_string = f"{r.home_score} - {r.away_score}"
+
+        distribution.append({
+            "player_id": r.player_id,
+            "first_name": r.first_name,
+            "last_name": r.last_name,
+            "image_path": r.image_path,
+            "team_name": r.team_name,
+            "rating": float(r.rating),
+            "match_id": r.match_id,
+            "match_date": r.match_date.isoformat(),
+            "match_code": r.match_code,
+            "role_id": r.role_id,
+            "role_name": r.role_name,
+            "rival_team_name": rival_name,
+            "result": result_string,
+            "is_home": is_home,
+        })
+
+    return distribution
+
+
+from sqlalchemy import func
+from fastapi import Query
+
+@router.get(
+    "/rankings/players/top",
+    summary="Top 10 jugadores (campo + portero)",
+    description="Devuelve los 10 jugadores con mejor rating promedio. Requiere mínimo 15 valoraciones."
+)
+def get_top_players(
+    role_id: Optional[int] = Query(None),
+    team_id: Optional[int] = Query(None),
+    player_id: Optional[int] = Query(None),
+    league_id: Optional[int] = Query(None),
+    db: Session = Depends(get_db)
+):
+    return _get_ranked_players(db, role_id, team_id, player_id, league_id, ascending=False)
+
+@router.get(
+    "/rankings/players/bottom",
+    summary="Bottom 10 jugadores (campo + portero)",
+    description="Devuelve los 10 jugadores con peor rating promedio. Requiere mínimo 15 valoraciones."
+)
+def get_bottom_players(
+    role_id: Optional[int] = Query(None),
+    team_id: Optional[int] = Query(None),
+    player_id: Optional[int] = Query(None),
+    league_id: Optional[int] = Query(None),
+    db: Session = Depends(get_db)
+):
+    return _get_ranked_players(db, role_id, team_id, player_id, league_id, ascending=True)
+
+def _get_ranked_players(db, role_id, team_id, player_id, league_id, ascending):
+    # ─── Recolectar valoraciones ───
+    field_ratings = (
+        db.query(FieldPlayerRatings.player_id, FieldPlayerRatings.rating)
+        .join(Players, FieldPlayerRatings.player_id == Players.player_id)
+        .join(Teams, Players.team_id == Teams.team_id)
+        .filter(FieldPlayerRatings.rating.isnot(None))
+    )
+    gk_ratings = (
+        db.query(GoalkeeperRatings.player_id, GoalkeeperRatings.rating)
+        .join(Players, GoalkeeperRatings.player_id == Players.player_id)
+        .join(Teams, Players.team_id == Teams.team_id)
+        .filter(GoalkeeperRatings.rating.isnot(None))
+    )
+
+    if role_id:
+        field_ratings = field_ratings.filter(FieldPlayerRatings.role_id == role_id)
+        gk_ratings = gk_ratings.filter(GoalkeeperRatings.role_id == role_id)
+
+    if team_id:
+        field_ratings = field_ratings.filter(Players.team_id == team_id)
+        gk_ratings = gk_ratings.filter(Players.team_id == team_id)
+
+    if player_id:
+        field_ratings = field_ratings.filter(Players.player_id == player_id)
+        gk_ratings = gk_ratings.filter(Players.player_id == player_id)
+
+    if league_id:
+        field_ratings = field_ratings.filter(Teams.league_id == league_id)
+        gk_ratings = gk_ratings.filter(Teams.league_id == league_id)
+
+    combined = {}
+    for row in field_ratings.all() + gk_ratings.all():
+        combined.setdefault(row.player_id, []).append(float(row.rating))
+
+    # ─── Filtrar por mínimo 15 valoraciones ───
+    player_averages = [
+        (pid, sum(ratings) / len(ratings))
+        for pid, ratings in combined.items()
+        if len(ratings) >= 15
+    ]
+
+    if not player_averages:
+        return []
+
+    # ─── Obtener datos de jugador ───
+    top_ids = [pid for pid, _ in sorted(player_averages, key=lambda x: x[1], reverse=not ascending)[:10]]
+
+    detalles = (
+        db.query(
+            Players.player_id,
+            Players.first_name,
+            Players.last_name,
+            Players.image_path,
+            Teams.name.label("team_name")
+        )
+        .join(Teams, Players.team_id == Teams.team_id)
+        .filter(Players.player_id.in_(top_ids))
+        .all()
+    )
+
+    avg_map = dict(player_averages)
+    resultado = [
+        {
+            "player_id": p.player_id,
+            "first_name": p.first_name,
+            "last_name": p.last_name,
+            "team_name": p.team_name,
+            "image_path": p.image_path,
+            "avg_rating": round(avg_map[p.player_id], 2)
+        }
+        for p in detalles
+    ]
+
+    return sorted(resultado, key=lambda x: x["avg_rating"], reverse=not ascending)
