@@ -139,7 +139,8 @@ export default function Jugadores() {
         <div className="max-w-5xl mx-auto bg-base-100 rounded-xl p-6 shadow-md">
           <div className="flex flex-col sm:flex-row justify-center items-center mt-8 mb-10 gap-8 flex-wrap">
             <button
-              className="btn btn-primary rounded-full px-6"
+              className="bg-[#FFD700] text-black hover:bg-[#c9a618] rounded-full px-6 py-2"
+
               onClick={() => setShowFilters(true)}
             >
               Filtros
@@ -153,7 +154,7 @@ export default function Jugadores() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
-              <button className="btn btn-primary rounded-full px-6" onClick={handleSearch}>
+              <button className="bg-[#FFD700] text-black hover:bg-[#c9a618] rounded-full px-6 py-2" onClick={handleSearch}>
                 Buscar
               </button>
             </div>

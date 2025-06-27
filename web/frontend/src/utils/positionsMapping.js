@@ -1,112 +1,75 @@
 // src/utils/positionsMapping.js
-// ------------- Position helpers (football) -------------
+// ------------- Enhanced Position helpers (football) -------------
 /**
- * Positional taxonomy for 11-a-side football.
- *  - Defender  : CB, LB, RB, LWB, RWB, FB, DF
- *  - Midfielder: DM, CM, LM, RM, WM, AM, MF, LWM, RWM
- *  - Attacker  : ST, CF, SS, FW, LW, RW, LF, RF
- * Any new abbreviations can be added in the arrays below.
- * All comments intentionally in English as requested by project guidelines.
+ * Splits an array of position abbreviations into four tactical lines:
+ *  - goalkeeper : GK
+ *  - backline   : defenders (CB, LB, RB, LWB, RWB, FB, DF, WB)
+ *  - mid_def    : defensive midfielders (DM)
+ *  - mid_off    : creative/offensive midfielders (CM, LM, RM, WM, AM)
+ *  - frontline  : forwards and wingers (ST, CF, SS, FW, LW, RW)
+ *
+ * This provides finer tactical granularity for formations that require
+ * separation between defensive and offensive midfield lines.
  */
 
-const DEFENDERS = ["CB", "LB", "LWB", "RB", "RWB", "FB", "DF"];
-const MIDFIELDERS = [
-  "DM",
-  "CM",
-  "LM",
-  "RM",
-  "WM",
-  "AM",
-  "MF",
-  "LWM",
-  "RWM",
-];
-const ATTACKERS = ["ST", "CF", "SS", "FW", "LW", "RW", "LF", "RF"];
+const BACKLINE = ["CB", "LB", "LWB", "RB", "RWB", "FB", "DF", "WB"];
+const MID_DEF = ["DM"];
+const MID_OFF = ["CM", "LM", "RM", "WM", "AM"];
+const FRONTLINE = ["ST", "CF", "SS", "FW", "LW", "RW"];
 
-// Rendering order (left → right, back → front)
+// Rendering priority: defines back-to-front, left-to-right ordering
 const POSITION_PRIORITY = [
-  // Defence
-  "LB",
-  "LWB",
-  "CB",
-  "RB",
-  "RWB",
-  "FB",
-  "DF",
-  // Midfield
+  "LB", "LWB", "CB", "RB", "RWB", "FB", "DF", "WB",
   "DM",
-  "CM",
-  "LM",
-  "RM",
-  "LWM",
-  "RWM",
-  "WM",
-  "AM",
-  "MF",
-  // Attack
-  "LW",
-  "LF",
-  "ST",
-  "CF",
-  "SS",
-  "RF",
-  "RW",
-  "FW",
+  "LM", "CM", "RM", "WM", "AM",
+  "LW", "ST", "CF", "SS", "RW", "FW"
 ];
 
-/* ------------------------------------------------------- */
-/* -------- Public helpers consumed by Formation ----------*/
-/* ------------------------------------------------------- */
-
-/** Splits an array of abbreviations into tactical lines */
+/**
+ * Group a list of positions into tactical lines.
+ * @param {string[]} positions - list of abbreviations
+ * @returns {{ goalkeeper: string[], backline: string[], mid_def: string[], mid_off: string[], frontline: string[] }}
+ */
 export function mapPositionsToLines(positions) {
   const grouped = {
     goalkeeper: [],
-    defenders: [],
-    midfielders: [],
-    attackers: [],
+    backline: [],
+    mid_def: [],
+    mid_off: [],
+    frontline: [],
   };
 
   positions.forEach((pos) => {
     if (pos === "GK") grouped.goalkeeper.push(pos);
-    else if (DEFENDERS.includes(pos)) grouped.defenders.push(pos);
-    else if (MIDFIELDERS.includes(pos)) grouped.midfielders.push(pos);
-    else if (ATTACKERS.includes(pos)) grouped.attackers.push(pos);
+    else if (BACKLINE.includes(pos)) grouped.backline.push(pos);
+    else if (MID_DEF.includes(pos)) grouped.mid_def.push(pos);
+    else if (MID_OFF.includes(pos)) grouped.mid_off.push(pos);
+    else if (FRONTLINE.includes(pos)) grouped.frontline.push(pos);
   });
 
   return grouped;
 }
 
-/** Tells whether a position belongs to left, centre or right flank */
+/**
+ * Determine the flank side for a given position.
+ * @param {string} abbr - position abbreviation
+ * @returns {"left"|"center"|"right"}
+ */
 export function getPositionSide(abbr) {
-  const LEFT = ["LB", "LWB", "LM", "LW", "LF", "LWM"];
-  const RIGHT = ["RB", "RWB", "RM", "RW", "RF", "RWM"];
-  const CENTRE = [
-    "CB",
-    "FB",
-    "DF",
-    "DM",
-    "CM",
-    "AM",
-    "WM",
-    "MF",
-    "ST",
-    "CF",
-    "SS",
-    "FW",
-  ];
+  const LEFT = ["LB", "LWB", "LM", "LW"];
+  const RIGHT = ["RB", "RWB", "RM", "RW"];
 
   if (LEFT.includes(abbr)) return "left";
   if (RIGHT.includes(abbr)) return "right";
-  if (CENTRE.includes(abbr)) return "center";
-
-  // Fallback: first character hint
-  if (abbr.startsWith("L")) return "left";
-  if (abbr.startsWith("R")) return "right";
   return "center";
 }
 
-/** Lower number = rendered further left/back inside its line */
+/**
+ * Numeric priority for rendering within its line.
+ * Lower numbers render further back or to the left.
+ * @param {string} abbr - position abbreviation
+ * @returns {number}
+ */
 export function getPositionPriority(abbr) {
   const idx = POSITION_PRIORITY.indexOf(abbr);
   return idx >= 0 ? idx : POSITION_PRIORITY.length;

@@ -33,5 +33,5 @@ app.include_router(positions.router, prefix="/positions", tags=["Positions"])
 app.include_router(stats.router, prefix="/stats", tags=["Stats"])
 app.include_router(goalkeeper_stats.router, prefix="/goalkeeper_stats", tags=["Goalkeeper_stats"])
 app.include_router(chat.router, prefix="/api", tags=["Chat"])
-app.include_router(recommendation.router, prefix="/api", tags=["Recommendation"])
+app.include_router(recommendation.router, prefix="/recommendation", tags=["Recommendation"])
 

@@ -89,14 +89,14 @@ export default function Partidos() {
       {/* barra superior con botones */}
       <div className="pt-24 px-6 pb-4 flex justify-center gap-4 bg-black">
         <button
-          className="btn btn-primary rounded-full"
+              className="bg-[#FFD700] text-black hover:bg-[#c9a618] rounded-full px-6 py-2"
           onClick={() => setShowFilters(true)}
         >
           Filtros
         </button>
 
         {/* ahora se navega a la nueva página /lineup */}
-        <Link to="/lineup" className="btn btn-secondary rounded-full">
+        <Link to="/lineup" className="bg-[#c1c1c1] text-black hover:bg-[#656565] rounded-full px-6 py-2">
           Planificar alineación
         </Link>
       </div>

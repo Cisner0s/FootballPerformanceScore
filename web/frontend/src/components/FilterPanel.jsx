@@ -190,7 +190,8 @@ export default function FilterPanel({ show, onClose, onApply }) {
         </div>
 
         <div className="mt-6 flex flex-col gap-3">
-          <button className="btn btn-primary w-full" onClick={() => { onApply(filters); onClose(); }}>
+          <button               className="bg-[#FFD700] text-black hover:bg-[#c9a618] rounded-full px-6 py-2"
+ onClick={() => { onApply(filters); onClose(); }}>
             Aplicar filtros
           </button>
 

@@ -1,10 +1,15 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+
 import CardGrid from "../components/common/CardGrid";
 import LeagueCard from "../components/common/LeagueCard";
 import TeamCard from "../components/common/TeamCard";
+import BenchPlayers from "../components/match/BenchPlayers";
 import Formation from "../components/match/Formation";
 import LineupHeader from "../components/match/LineupHeader";
+import PlayerModal from "../components/PlayerModal";
 import { mapPositionsToLines } from "../utils/positionsMapping";
 import { Info } from "lucide-react";
 
@@ -17,87 +22,98 @@ const STEP = {
 };
 
 export default function LineupPlannerPage() {
+  // States
   const [step, setStep] = useState(STEP.LEAGUE_OWN);
   const [leagues, setLeagues] = useState([]);
-
   const [ownLeague, setOwnLeague] = useState(null);
   const [ownTeams, setOwnTeams] = useState([]);
   const [ownTeam, setOwnTeam] = useState(null);
-
   const [rivalLeague, setRivalLeague] = useState(null);
   const [rivalTeams, setRivalTeams] = useState([]);
   const [rivalTeam, setRivalTeam] = useState(null);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState(null);
-  const [showAverages, setShowAverages] = useState(false);
-
+  const [formIdx, setFormIdx] = useState(0);
+  const [fadeClass, setFadeClass] = useState("opacity-100");
   const [ownTeamInfo, setOwnTeamInfo] = useState(null);
   const [rivalTeamInfo, setRivalTeamInfo] = useState(null);
+  const [selectedPlayerId, setSelectedPlayerId] = useState(null);
 
   const navigate = useNavigate();
 
+  // Fetch helpers
   const fetchLeagues = () =>
     fetch("/leagues/")
       .then((r) => r.json())
-      .then(setLeagues);
+      .then(setLeagues)
+      .catch(() => setLeagues([]));
 
   const fetchTeams = (leagueId, setter) =>
-    fetch(`/leagues/${leagueId}/teams`).then((r) => r.json()).then(setter);
+    fetch(`/leagues/${leagueId}/teams`)
+      .then((r) => r.json())
+      .then(setter)
+      .catch(() => setter([]));
 
+  const fetchTeamInfo = (teamId, setter) =>
+    fetch(`/teams/${teamId}`)
+      .then((r) => r.json())
+      .then(setter)
+      .catch(() => setter(null));
+
+  // On mount
   useEffect(() => {
     fetchLeagues();
   }, []);
 
+  // After selecting both teams
   useEffect(() => {
-    if (ownTeam && rivalTeam) {
-      fetchTeamInfo(ownTeam.team_id, setOwnTeamInfo);
-      fetchTeamInfo(rivalTeam.team_id, setRivalTeamInfo);
-      calcLineup();
-    }
+    if (!ownTeam || !rivalTeam) return;
+    fetchTeamInfo(ownTeam.team_id, setOwnTeamInfo);
+    fetchTeamInfo(rivalTeam.team_id, setRivalTeamInfo);
+    calcLineup();
   }, [ownTeam, rivalTeam]);
 
-  const fetchTeamInfo = (teamId, setter) => {
-    fetch(`/teams/${teamId}`)
-      .then((res) => res.json())
-      .then(setter)
-      .catch(() => setter(null));
-  };
-
+  // Calculate lineup
   const calcLineup = () => {
-    if (!ownTeam || !rivalTeam) return;
     setLoading(true);
     setError("");
-
     fetch(
-      `/api/recommendation/lineup/for/${ownTeam.team_id}/against/${rivalTeam.team_id}`
+      `/recommendation/lineup/for/${ownTeam.team_id}/against/${rivalTeam.team_id}`
     )
       .then(async (r) => {
         const isJson = r.headers
           .get("content-type")
           ?.includes("application/json");
-
         if (!r.ok) {
-          const txt = isJson ? JSON.stringify(await r.json()) : await r.text();
+          const txt = isJson
+            ? JSON.stringify(await r.json())
+            : await r.text();
           throw new Error(`HTTP ${r.status}: ${txt.slice(0, 200)}`);
         }
-        if (!isJson) {
-          const htmlSnippet = (await r.text()).slice(0, 200);
-          throw new Error(`Respuesta no JSON: ${htmlSnippet}`);
-        }
+        if (!isJson) throw new Error("Respuesta no JSON");
         return r.json();
       })
-      .then(setData)
+      .then((res) => {
+        setData(res);
+        setFormIdx(0);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   };
 
-  const getFormationProps = () => {
-    if (!data) return {};
+  // Fade transition on formation change
+  useEffect(() => {
+    setFadeClass("opacity-0");
+    const t = setTimeout(() => setFadeClass("opacity-100"), 50);
+    return () => clearTimeout(t);
+  }, [formIdx]);
 
-    const gkRaw = data.lineup.find((p) => p.position === "GK");
-    const fieldRaw = data.lineup.filter((p) => p.position !== "GK");
+  // Map backend to Formation props
+  const mapLineupToProps = (lineup) => {
+    if (!lineup) return {};
+    const gkRaw = lineup.find((p) => p.position === "GK");
+    const fieldRaw = lineup.filter((p) => p.position !== "GK");
 
     const goalkeeper =
       gkRaw && {
@@ -131,24 +147,13 @@ export default function LineupPlannerPage() {
     return {
       goalkeeper,
       fieldPlayers,
-      formation: mapPositionsToLines(fieldPlayers.map((p) => p.selected_position)),
+      formation: mapPositionsToLines(
+        fieldPlayers.map((p) => p.selected_position)
+      ),
     };
   };
 
-  const renderAverages = () => {
-    if (!data?.all_formations_average) return null;
-    return (
-      <div className="mt-4 w-full max-w-md mx-auto bg-neutral-800 rounded-lg p-4 text-sm">
-        {Object.entries(data.all_formations_average).map(([f, v]) => (
-          <div key={f} className="flex justify-between py-0.5">
-            <span>{f}</span>
-            <span className="font-semibold">{v.toFixed(3)}</span>
-          </div>
-        ))}
-      </div>
-    );
-  };
-
+  // Render per step
   const renderStep = () => {
     switch (step) {
       case STEP.LEAGUE_OWN:
@@ -176,7 +181,7 @@ export default function LineupPlannerPage() {
         );
 
       case STEP.TEAM_OWN:
-      case STEP.TEAM_RIVAL: {
+      case STEP.TEAM_RIVAL:
         const list = step === STEP.TEAM_OWN ? ownTeams : rivalTeams;
         return (
           <CardGrid>
@@ -197,42 +202,78 @@ export default function LineupPlannerPage() {
             ))}
           </CardGrid>
         );
-      }
 
-      case STEP.RESULT: {
-        const { goalkeeper, fieldPlayers, formation } = getFormationProps();
+      case STEP.RESULT:
+        if (!data) return null;
+        const entry = data.formations[formIdx];
+        const { goalkeeper, fieldPlayers, formation: formDef } =
+          mapLineupToProps(entry.lineup);
+
         return (
           <>
-            {data && ownTeamInfo && rivalTeamInfo && (
+            {ownTeamInfo && rivalTeamInfo && (
               <LineupHeader
                 ownTeam={ownTeamInfo}
                 rivalTeam={rivalTeamInfo}
-                formation={data.best_formation}
-                average={data.best_average}
+                formation={entry.formation}
+                average={entry.average}
               />
             )}
+            {error && <p className="text-red-500 text-sm">{error}</p>}
 
-            {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
-
-            {data && (
-              <>
-                <div className="flex justify-center px-4 mt-6">
-                  <div className="relative w-[900px]">
-                    <div className="relative bg-neutral-800/80 rounded-xl border border-neutral-700 shadow-lg p-4">
-                      <Formation goalkeeper={goalkeeper} fieldPlayers={fieldPlayers} formation={formation} />
-                    </div>
-                  </div>
-                </div>
-
-                <button className="btn btn-secondary btn-sm mt-6" onClick={() => setShowAverages((s) => !s)}>
-                  {showAverages ? "Ocultar medias de todas las formaciones" : "Ver medias de todas las formaciones"}
-                </button>
-                {showAverages && renderAverages()}
-              </>
+            {entry.bench && (
+              <div className="mt-4">
+                <BenchPlayers
+                  substitutes={entry.bench}
+                  onPlayerClick={(p) => setSelectedPlayerId(p.player_id)}
+                />
+              </div>
             )}
+
+            {data.formations.length > 1 && (
+              <div className="flex items-center justify-center gap-3 mt-4">
+                <button
+                  className="btn btn-circle btn-sm"
+                  disabled={formIdx === 0}
+                  onClick={() => setFormIdx((i) => Math.max(i - 1, 0))}
+                >
+                  ←
+                </button>
+                <span className="text-xs text-neutral-400">
+                  {formIdx + 1} / {data.formations.length}
+                </span>
+                <button
+                  className="btn btn-circle btn-sm"
+                  disabled={formIdx === data.formations.length - 1}
+                  onClick={() =>
+                    setFormIdx((i) =>
+                      Math.min(i + 1, data.formations.length - 1)
+                    )
+                  }
+                >
+                  →
+                </button>
+              </div>
+            )}
+
+            {/* Aquí aplicamos la animación cada vez que cambia formIdx */}
+            <div
+              key={formIdx}
+              className={`flex justify-center px-4 mt-6 transition-opacity duration-500 animate-fade-slide-in ${fadeClass}`}
+            >
+              <div className="relative w-[900px]">
+                <div className="relative bg-neutral-800/80 rounded-xl border border-neutral-700 shadow-lg p-4">
+                  <Formation
+                    goalkeeper={goalkeeper}
+                    fieldPlayers={fieldPlayers}
+                    formation={formDef}
+                    onPlayerClick={(p) => setSelectedPlayerId(p.player_id)}
+                  />
+                </div>
+              </div>
+            </div>
           </>
         );
-      }
 
       default:
         return null;
@@ -240,17 +281,34 @@ export default function LineupPlannerPage() {
   };
 
   return (
-    <div className="pt-24 px-6 pb-10 bg-base-200 min-h-screen text-base-content">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Planificador de alineación</h1>
-          <button className="btn btn-sm" onClick={() => navigate(-1)}>
-            ← Volver
-          </button>
-        </div>
+    <>
+      <Navbar />
+      <div className="pt-24 px-6 pb-10 bg-base-200 min-h-screen text-base-content">
+        <div className="max-w-5xl mx-auto space-y-6">
+          {/* Header con icono de info */}
+          <div className="flex justify-center items-center space-x-2">
+            <h1 className="text-3xl font-bold">Planificador de alineación</h1>
+            <div
+              className="tooltip tooltip-right"
+              data-tip="El sistema analiza el rendimiento histórico de tu equipo contra distintos rivales, clasifica a los equipos en clusters tácticos y genera la mejor alineación basada en estadísticas."
+            >
+              <Info className="w-6 h-6 text-white" />
+            </div>
+          </div>
 
-        {renderStep()}
+          {renderStep()}
+        </div>
       </div>
-    </div>
+
+      {/* Modal de jugador */}
+      {selectedPlayerId && (
+        <PlayerModal
+          playerId={selectedPlayerId}
+          onClose={() => setSelectedPlayerId(null)}
+        />
+      )}
+
+      <Footer />
+    </>
   );
 }
