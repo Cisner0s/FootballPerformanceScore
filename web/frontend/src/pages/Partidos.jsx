@@ -1,34 +1,42 @@
 import { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import MatchFilterPanel from "../components/MatchFilterPanel";
 
 export default function Partidos() {
+  /* ─────────── estado principal ─────────── */
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
   const [centerIndex, setCenterIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
+
+  /* refs y helpers */
   const scrollRef = useRef(null);
   const lastDirection = useRef(0);
   const navigate = useNavigate();
 
+  /* ─────────── cargar partidos al montar ─────────── */
   useEffect(() => {
-    fetch("http://localhost:8000/matches/rendered/all")
-      .then(res => res.json())
-      .then(data => {
+    fetch("/matches/rendered/all")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
         const extended = [...data, ...data, ...data, ...data, ...data];
         setMatches(extended);
         setCenterIndex(Math.floor(extended.length / 2));
       })
+      .catch(() => setMatches([]))
       .finally(() => setLoading(false));
   }, []);
 
+  /* ─────────── aplicar filtros desde el panel ─────────── */
   const applyFilters = (filters) => {
     setLoading(true);
-
     const params = new URLSearchParams();
     if (filters.leagueId) params.append("league_id", filters.leagueId);
     if (filters.teamId) params.append("team_id", filters.teamId);
@@ -36,8 +44,11 @@ export default function Partidos() {
     if (filters.toDate) params.append("to_date", filters.toDate);
     if (filters.outcome) params.append("score", filters.outcome);
 
-    fetch(`http://localhost:8000/matches/filter?${params.toString()}`)
-      .then((res) => res.json())
+    fetch(`/matches/filter?${params.toString()}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
         const extended = [...data, ...data, ...data, ...data, ...data];
         setMatches(extended);
@@ -50,11 +61,11 @@ export default function Partidos() {
       .finally(() => setLoading(false));
   };
 
+  /* ─────────── arrastre horizontal ─────────── */
   const handleMouseDown = (e) => {
     setIsDragging(true);
     setStartX(e.pageX);
   };
-
   const handleMouseMove = (e) => {
     if (!isDragging) return;
     const deltaX = e.pageX - startX;
@@ -64,38 +75,40 @@ export default function Partidos() {
       setStartX(e.pageX);
     }
   };
+  const handleMouseUp = () => setIsDragging(false);
+  const handleArrowClick = (dir) => setCenterIndex((prev) => prev + dir);
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
+  /* lista visible */
+  const visible = matches.length <= 15 ? matches : matches.slice(centerIndex - 7, centerIndex + 8);
 
-  const handleArrowClick = (direction) => {
-    setCenterIndex((prev) => prev + direction);
-  };
-
-const visible = matches.length === 1 ? matches : matches.slice(centerIndex - 7, centerIndex + 8);
-
+  /* ─────────── render ─────────── */
   return (
     <>
       <Navbar />
 
-      <div className="pt-24 px-6 pb-4 flex justify-center bg-black">
+      {/* barra superior con botones */}
+      <div className="pt-24 px-6 pb-4 flex justify-center gap-4 bg-black">
         <button
           className="btn btn-primary rounded-full"
           onClick={() => setShowFilters(true)}
         >
           Filtros
         </button>
+
+        {/* ahora se navega a la nueva página /lineup */}
+        <Link to="/lineup" className="btn btn-secondary rounded-full">
+          Planificar alineación
+        </Link>
       </div>
 
-      {/* Panel de filtros */}
+      {/* panel lateral de filtros */}
       <MatchFilterPanel
         show={showFilters}
         onClose={() => setShowFilters(false)}
         onApply={applyFilters}
       />
 
-      {/* Carrusel de partidos */}
+      {/* carrusel 3‑D */}
       <div
         className="relative w-full px-6 overflow-visible flex items-center justify-center bg-gradient-to-b from-black via-neutral to-base-300"
         ref={scrollRef}
@@ -103,39 +116,21 @@ const visible = matches.length === 1 ? matches : matches.slice(centerIndex - 7, 
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
-        style={{
-          cursor: isDragging ? "grabbing" : "grab",
-          minHeight: "700px",
-          paddingTop: "6rem",
-          paddingBottom: "6rem",
-        }}
+        style={{ cursor: isDragging ? "grabbing" : "grab", minHeight: "700px", paddingTop: "6rem", paddingBottom: "6rem" }}
       >
-        <button
-          onClick={() => handleArrowClick(-1)}
-          className="absolute left-4 z-50 btn btn-circle btn-outline text-xl"
-        >
-          ❮
-        </button>
-        <button
-          onClick={() => handleArrowClick(1)}
-          className="absolute right-4 z-50 btn btn-circle btn-outline text-xl"
-        >
-          ❯
-        </button>
+        <button onClick={() => handleArrowClick(-1)} className="absolute left-4 z-50 btn btn-circle btn-outline text-xl">❮</button>
+        <button onClick={() => handleArrowClick(1)} className="absolute right-4 z-50 btn btn-circle btn-outline text-xl">❯</button>
 
         {loading ? (
           <div className="flex gap-2 items-center justify-center">
-            <span className="loading loading-ring loading-xs"></span>
-            <span className="loading loading-ring loading-sm"></span>
-            <span className="loading loading-ring loading-md"></span>
-            <span className="loading loading-ring loading-lg"></span>
-            <span className="loading loading-ring loading-xl"></span>
+            <span className="loading loading-ring loading-xs" />
+            <span className="loading loading-ring loading-sm" />
+            <span className="loading loading-ring loading-md" />
+            <span className="loading loading-ring loading-lg" />
+            <span className="loading loading-ring loading-xl" />
           </div>
         ) : (
-          <div
-            className="flex items-center justify-center gap-0 relative"
-            style={{ perspective: "2500px" }}
-          >
+          <div className="flex items-center justify-center gap-0 relative" style={{ perspective: "2500px" }}>
             {visible.map((match, i) => {
               const offset = i - 7;
               const zIndex = 100 - Math.abs(offset);
@@ -159,7 +154,6 @@ const visible = matches.length === 1 ? matches : matches.slice(centerIndex - 7, 
                     pointerEvents: offset === 0 ? "auto" : "none",
                   }}
                   onClick={() => offset === 0 && navigate(`/match/${match.match_id}`)}
-
                 >
                   <div className="bg-black shadow-2xl rounded-3xl overflow-hidden border border-red-600 h-full relative flex flex-col">
                     <div className="text-center text-sm text-white opacity-70 font-medium pt-7 z-10">
@@ -171,20 +165,12 @@ const visible = matches.length === 1 ? matches : matches.slice(centerIndex - 7, 
                     <div className="flex w-full relative flex-[0_0_200px]">
                       <div className="w-1/2 h-full relative">
                         {match.home_team_image && (
-                          <img
-                            src={match.home_team_image}
-                            alt="Home Team"
-                            className="absolute inset-0 w-full h-full object-contain object-center opacity-90 scale-90 pointer-events-none"
-                          />
+                          <img src={match.home_team_image} alt="Home Team" className="absolute inset-0 w-full h-full object-contain object-center opacity-90 scale-90 pointer-events-none" />
                         )}
                       </div>
                       <div className="w-1/2 h-full relative">
                         {match.away_team_image && (
-                          <img
-                            src={match.away_team_image}
-                            alt="Away Team"
-                            className="absolute inset-0 w-full h-full object-contain object-center opacity-90 scale-90 pointer-events-none"
-                          />
+                          <img src={match.away_team_image} alt="Away Team" className="absolute inset-0 w-full h-full object-contain object-center opacity-90 scale-90 pointer-events-none" />
                         )}
                       </div>
                     </div>

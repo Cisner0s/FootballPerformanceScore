@@ -8,6 +8,7 @@ import MatchDetail from "../pages/DetallesPartido";
 import Graficas from "../pages/Graficas";
 import Info from "../pages/Informacion";
 import FloatingNLPButton from "../components/FloatingNLPButton";
+import LineupPlannerPage from "../pages/LineupPlannerPage";
 
 export default function AppRouter() {
   return (
@@ -21,6 +22,7 @@ export default function AppRouter() {
         <Route path="/graficas" element={<Graficas />} />
         <Route path="/informacion" element={<Info />} />
         <Route path="*" element={<NotFound />} />
+        <Route path="/lineup" element={<LineupPlannerPage />} />
       </Routes>
       <FloatingNLPButton />
     </BrowserRouter>

@@ -1,23 +1,66 @@
-// Posiciones defensivas, medias y ofensivas
-const defenders = ["CB", "LB", "RB", "FB", "DF", "WB"];
-const midfielders = ["DM", "CM", "LM", "RM", "WM", "AM", "MF"];
-const attackers = ["LW", "RW", "FW"];
+// src/utils/positionsMapping.js
+// ------------- Position helpers (football) -------------
+/**
+ * Positional taxonomy for 11-a-side football.
+ *  - Defender  : CB, LB, RB, LWB, RWB, FB, DF
+ *  - Midfielder: DM, CM, LM, RM, WM, AM, MF, LWM, RWM
+ *  - Attacker  : ST, CF, SS, FW, LW, RW, LF, RF
+ * Any new abbreviations can be added in the arrays below.
+ * All comments intentionally in English as requested by project guidelines.
+ */
 
-// Prioridad de orden dentro de una línea
+const DEFENDERS = ["CB", "LB", "LWB", "RB", "RWB", "FB", "DF"];
+const MIDFIELDERS = [
+  "DM",
+  "CM",
+  "LM",
+  "RM",
+  "WM",
+  "AM",
+  "MF",
+  "LWM",
+  "RWM",
+];
+const ATTACKERS = ["ST", "CF", "SS", "FW", "LW", "RW", "LF", "RF"];
+
+// Rendering order (left → right, back → front)
 const POSITION_PRIORITY = [
-  // Defensa
-  "LB", "LWB", "CB", "RB", "RWB", "FB", "DF",
-  // Mediocampo
-  "DM", "CM", "LM", "RM", "WM", "AM", "MF",
-  // Ataque
-  "LW", "RW", "FW",
+  // Defence
+  "LB",
+  "LWB",
+  "CB",
+  "RB",
+  "RWB",
+  "FB",
+  "DF",
+  // Midfield
+  "DM",
+  "CM",
+  "LM",
+  "RM",
+  "LWM",
+  "RWM",
+  "WM",
+  "AM",
+  "MF",
+  // Attack
+  "LW",
+  "LF",
+  "ST",
+  "CF",
+  "SS",
+  "RF",
+  "RW",
+  "FW",
 ];
 
-/**
- * Determina a qué línea táctica pertenece cada posición.
- */
+/* ------------------------------------------------------- */
+/* -------- Public helpers consumed by Formation ----------*/
+/* ------------------------------------------------------- */
+
+/** Splits an array of abbreviations into tactical lines */
 export function mapPositionsToLines(positions) {
-  const result = {
+  const grouped = {
     goalkeeper: [],
     defenders: [],
     midfielders: [],
@@ -25,47 +68,46 @@ export function mapPositionsToLines(positions) {
   };
 
   positions.forEach((pos) => {
-    if (pos === "GK") {
-      result.goalkeeper.push(pos);
-    } else if (defenders.includes(pos)) {
-      result.defenders.push(pos);
-    } else if (midfielders.includes(pos)) {
-      result.midfielders.push(pos);
-    } else if (attackers.includes(pos)) {
-      result.attackers.push(pos);
-    }
+    if (pos === "GK") grouped.goalkeeper.push(pos);
+    else if (DEFENDERS.includes(pos)) grouped.defenders.push(pos);
+    else if (MIDFIELDERS.includes(pos)) grouped.midfielders.push(pos);
+    else if (ATTACKERS.includes(pos)) grouped.attackers.push(pos);
   });
 
-  return result;
+  return grouped;
 }
 
-/**
- * Determina la banda para una posición: izquierda, derecha o centro
- */
+/** Tells whether a position belongs to left, centre or right flank */
 export function getPositionSide(abbr) {
-  const left = ["LB", "LWB", "LM", "LW"];
-  const right = ["RB", "RWB", "RM", "RW"];
-  const center = [
-    "CB", "FB", "DF",
-    "DM", "CM", "AM", "WM", "MF",
-    "FW"
+  const LEFT = ["LB", "LWB", "LM", "LW", "LF", "LWM"];
+  const RIGHT = ["RB", "RWB", "RM", "RW", "RF", "RWM"];
+  const CENTRE = [
+    "CB",
+    "FB",
+    "DF",
+    "DM",
+    "CM",
+    "AM",
+    "WM",
+    "MF",
+    "ST",
+    "CF",
+    "SS",
+    "FW",
   ];
 
-  if (left.includes(abbr)) return "left";
-  if (right.includes(abbr)) return "right";
-  if (center.includes(abbr)) return "center";
+  if (LEFT.includes(abbr)) return "left";
+  if (RIGHT.includes(abbr)) return "right";
+  if (CENTRE.includes(abbr)) return "center";
 
-  // fallback: por prefijo
+  // Fallback: first character hint
   if (abbr.startsWith("L")) return "left";
   if (abbr.startsWith("R")) return "right";
   return "center";
 }
 
-/**
- * Retorna un número que representa la prioridad táctica de la posición.
- * Cuanto menor, más a la izquierda/atrás se debe situar en la línea.
- */
+/** Lower number = rendered further left/back inside its line */
 export function getPositionPriority(abbr) {
-  const index = POSITION_PRIORITY.indexOf(abbr);
-  return index >= 0 ? index : POSITION_PRIORITY.length;
+  const idx = POSITION_PRIORITY.indexOf(abbr);
+  return idx >= 0 ? idx : POSITION_PRIORITY.length;
 }
