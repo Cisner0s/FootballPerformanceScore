@@ -13,7 +13,7 @@ def connect_to_db():
         connection = pymysql.connect(
             host="localhost",
             user="root",
-            database="football_performance_score_database"
+            database="football_performance_database"
         )
         print("Conexión a la base de datos establecida.")
         return connection

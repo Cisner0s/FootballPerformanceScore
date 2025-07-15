@@ -1,0 +1,14 @@
+=== 4-1-4-1 ===
+[GK] picking
+[LB] picking
+[CB] picking
+[CB] picking
+[RB] picking
+[RB] fallback → CB
+[DM] picking
+[LM] picking
+[CM] picking
+[CM] picking
+[RM] picking
+[RM] fallback → DM
+[FW] picking

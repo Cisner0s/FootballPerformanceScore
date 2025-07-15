@@ -1,0 +1,13 @@
+=== 4-4-2 Diamante ===
+[GK] picking
+[LB] picking
+[CB] picking
+[CB] picking
+[RB] picking
+[RB] fallback → CB
+[DM] picking
+[CM] picking
+[CM] picking
+[AM] picking
+[FW] picking
+[FW] picking

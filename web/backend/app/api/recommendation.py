@@ -1,9 +1,3 @@
-# backend/app/api/recommendation.py
-"""
-Optimal lineup endpoint: ahora las formaciones usan las mismas abreviaturas
-que tu base de datos de posiciones, de modo que en el JSON final veas
-'DM' en lugar de 'CM_MCD' y 'AM' en lugar de 'CM_CAM'.
-"""
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -112,7 +106,7 @@ FORMATIONS: Dict[str, Dict[str, int]] = {
     "4-3-3":        {"GK": 1, "LB": 1, "CB": 2, "RB": 1, "CM": 1, "WM": 2, "LW": 1, "RW": 1, "FW": 1},
     "4-2-3-1":      {"GK": 1, "LB": 1, "CB": 2, "RB": 1, "DM": 2, "AM": 1, "LM": 1, "RM": 1, "FW": 1},
     "4-4-2":        {"GK": 1, "LB": 1, "CB": 2, "RB": 1, "LM": 1, "CM": 2, "RM": 1, "FW": 2},
-    "4-4-2_diamond":{"GK": 1, "LB": 1, "CB": 2, "RB": 1, "DM": 1, "CM": 2, "AM": 1, "FW": 2},
+    "4-4-2 Diamante":{"GK": 1, "LB": 1, "CB": 2, "RB": 1, "DM": 1, "CM": 2, "AM": 1, "FW": 2},
     "4-1-4-1":      {"GK": 1, "LB": 1, "CB": 2, "RB": 1, "DM": 1, "LM": 1, "CM": 2, "RM": 1, "FW": 1},
     "4-3-2-1":      {"GK": 1, "LB": 1, "CB": 2, "RB": 1, "DM": 1, "CM": 2, "AM": 2, "FW": 1},
     "4-2-2-2":      {"GK": 1, "LB": 1, "CB": 2, "RB": 1, "DM": 2, "AM": 2, "FW": 2},

@@ -10,7 +10,7 @@ class DatabaseConnectionThread(QThread):
             connection = pymysql.connect(
                 host="localhost",
                 user="root",
-                database="football_performance_score_database"
+                database="football_performance_database"
             )
             self.connection_ready.emit(connection)
         except Exception as e:

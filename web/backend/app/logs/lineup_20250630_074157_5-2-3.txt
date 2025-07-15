@@ -1,0 +1,16 @@
+=== 5-2-3 ===
+[GK] picking
+[WB] picking
+[WB] fallback → LB
+[WB] picking
+[WB] fallback → LB
+[CB] picking
+[CB] picking
+[CB] picking
+[CM] picking
+[CM] picking
+[LW] picking
+[LW] fallback → LM
+[RW] picking
+[RW] fallback → FW
+[FW] picking

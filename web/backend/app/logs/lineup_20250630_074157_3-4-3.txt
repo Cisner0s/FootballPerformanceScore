@@ -1,0 +1,15 @@
+=== 3-4-3 ===
+[GK] picking
+[CB] picking
+[CB] picking
+[CB] picking
+[CM] picking
+[CM] picking
+[LM] picking
+[RM] picking
+[RM] fallback → CM
+[LW] picking
+[LW] fallback → LM
+[RW] picking
+[RW] fallback → FW
+[FW] picking

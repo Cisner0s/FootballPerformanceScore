@@ -1,0 +1,16 @@
+=== 4-3-3 ===
+[GK] picking
+[LB] picking
+[CB] picking
+[CB] picking
+[RB] picking
+[RB] fallback → CB
+[CM] picking
+[WM] picking
+[WM] fallback → LM
+[WM] picking
+[WM] fallback → LM
+[LW] picking
+[RW] picking
+[RW] fallback → FW
+[FW] picking
